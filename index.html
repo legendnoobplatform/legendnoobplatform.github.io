@@ -265,12 +265,7 @@ td a.btn,td a.btn:hover{text-decoration:none}
 .req li{padding:3px 0}.req li b{display:inline-block;min-width:76px;color:var(--hi);font-weight:600}
 .thumbs{overflow-x:auto;scrollbar-width:thin}.thumbs button{flex:none}
 .gmain,.gside{min-width:0}
-.poster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
-.poster-card{display:block;min-width:0;overflow:hidden;border-radius:6px;background:#101720;text-decoration:none;border:1px solid #263344}
-.poster-card img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;background:#080c11}
-.poster-card>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px}
-.poster-card h3{font-size:1rem;margin:0}
-.lrow .poster-thumb{object-fit:contain;background:#080c11}
+.lrow .poster-thumb{display:block;width:100%;height:auto;object-fit:contain;background:#080c11}
 .game-poster{display:block;width:min(100%,1024px);height:auto;border-radius:6px;margin-top:20px}
 </style>
 </head>
@@ -288,7 +283,7 @@ td a.btn,td a.btn:hover{text-decoration:none}
 <!-- STORE -->
 <section data-view id="v-home" class="on">
  <div class="subnav" role="navigation" aria-label="Store sections">
-  <button data-go="s-featured">Featured</button><button data-go="s-new">New release</button><button data-go="s-upcoming">Upcoming releases</button><button data-go="s-trailer">Trailer</button><button data-go="s-launch">Launch countdown</button><button data-go="s-platforms">Platforms</button>
+  <button data-go="s-featured">Featured</button><button data-go="s-upcoming">Upcoming releases</button><button data-go="s-new">New release</button><button data-go="s-trailer">Trailer</button><button data-go="s-launch">Launch countdown</button><button data-go="s-platforms">Platforms</button>
  </div>
 
  <h1 class="sec first" id="s-featured">LegendNoob Platform</h1>
@@ -309,13 +304,6 @@ td a.btn,td a.btn:hover{text-decoration:none}
  </div>
  <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
 
- <h2 class="sec" id="s-new">New release</h2>
- <div class="list">
-  <a class="lrow" href="#palm-coast"><img class="tn" data-a="pcc" alt="" style="object-fit:cover">
-   <div><h3>Palm Coast</h3><div><span class="chip">Open world</span><span class="chip">Driving</span><span class="chip">Adventure</span></div></div>
-   <div class="meta"><span class="tag new">NEW!</span><small>Beta 1.0 · Windows, macOS, Linux</small></div></a>
- </div>
-
  <h2 class="sec" id="s-upcoming">Upcoming releases</h2>
  <div class="list">
   <a class="lrow" href="#deeper-than-us"><img class="tn" data-a="dtu" alt="" style="object-fit:cover">
@@ -324,15 +312,20 @@ td a.btn,td a.btn:hover{text-decoration:none}
   <a class="lrow" href="#gold-hunt"><span class="tn art art-gh"><img class="lg" data-a="ghlogo" alt=""></span>
    <div><h3>Gold Hunt</h3><div><span class="chip">Mining</span><span class="chip">Adventure</span></div></div>
    <div class="meta"><span class="tag g">Jan 15, 2027</span><small>Windows, macOS, Linux, Android, iOS</small></div></a>
+  <a class="lrow" href="#war-of-legacy"><img class="tn poster-thumb" src="posters/war-of-legacy.png" alt="" loading="lazy">
+   <div><h3>War of Legacy</h3></div><div class="meta"><span class="tag">Coming 2027</span></div></a>
+  <a class="lrow" href="#deeper-than-us-chapter-2"><img class="tn poster-thumb" src="posters/deeper-than-us-chapter-2.png" alt="" loading="lazy">
+   <div><h3>Deeper Than Us: Chapter 2</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
+  <a class="lrow" href="#broken-time"><img class="tn poster-thumb" src="posters/broken-time.png" alt="" loading="lazy">
+   <div><h3>Broken Time</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
  </div>
 
- <div class="poster-grid">
-  <a class="poster-card" href="#war-of-legacy"><img  src="posters/war-of-legacy.png" width="1024" height="437" alt="" loading="lazy">
-   <div><h3>War of Legacy</h3><span class="tag">Coming 2027</span></div></a>
-  <a class="poster-card" href="#deeper-than-us-chapter-2"><img  src="posters/deeper-than-us-chapter-2.png" width="1024" height="504" alt="" loading="lazy">
-   <div><h3>Deeper Than Us: Chapter 2</h3><span class="tag">Coming 2028</span></div></a>
-  <a class="poster-card" href="#broken-time"><img  src="posters/broken-time.png" width="1024" height="475" alt="" loading="lazy">
-   <div><h3>Broken Time</h3><span class="tag">Coming 2028</span></div></a>
+
+ <h2 class="sec" id="s-new">New release</h2>
+ <div class="list">
+  <a class="lrow" href="#palm-coast"><img class="tn" data-a="pcc" alt="" style="object-fit:cover">
+   <div><h3>Palm Coast</h3><div><span class="chip">Open world</span><span class="chip">Driving</span><span class="chip">Adventure</span></div></div>
+   <div class="meta"><span class="tag new">NEW!</span><small>Beta 1.0 · Windows, macOS, Linux</small></div></a>
  </div>
 
  <h2 class="sec" id="s-trailer">Trailer</h2>
@@ -369,11 +362,11 @@ td a.btn,td a.btn:hover{text-decoration:none}
     <a class="lrow" href="#gold-hunt" data-tags="mining adventure"><span class="tn art art-gh"><img class="lg" data-a="ghlogo" alt=""></span>
      <div><h3>Gold Hunt</h3><p style="color:var(--tx2);font-size:14px;margin-bottom:6px">Grab your pickaxe and dig.</p><div><span class="chip">Mining</span><span class="chip">Adventure</span></div></div>
      <div class="meta"><span class="tag g">Jan 15, 2027</span><small>Windows, macOS, Linux, Android, iOS</small></div></a>
-  <a class="lrow" href="#war-of-legacy" data-tags="upcoming"><img class="tn poster-thumb" src="posters/war-of-legacy.png" width="1024" height="437" alt="" loading="lazy">
+  <a class="lrow" href="#war-of-legacy" data-tags="upcoming"><img class="tn poster-thumb" src="posters/war-of-legacy.png" alt="" loading="lazy">
    <div><h3>War of Legacy</h3></div><div class="meta"><span class="tag">Coming 2027</span></div></a>
-  <a class="lrow" href="#deeper-than-us-chapter-2" data-tags="upcoming"><img class="tn poster-thumb" src="posters/deeper-than-us-chapter-2.png" width="1024" height="504" alt="" loading="lazy">
+  <a class="lrow" href="#deeper-than-us-chapter-2" data-tags="upcoming"><img class="tn poster-thumb" src="posters/deeper-than-us-chapter-2.png" alt="" loading="lazy">
    <div><h3>Deeper Than Us: Chapter 2</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
-  <a class="lrow" href="#broken-time" data-tags="upcoming"><img class="tn poster-thumb" src="posters/broken-time.png" width="1024" height="475" alt="" loading="lazy">
+  <a class="lrow" href="#broken-time" data-tags="upcoming"><img class="tn poster-thumb" src="posters/broken-time.png" alt="" loading="lazy">
    <div><h3>Broken Time</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
    </div>
    <div class="empty" id="gempty" hidden>No games match all of the selected tags.</div>
@@ -536,11 +529,11 @@ td a.btn,td a.btn:hover{text-decoration:none}
   <a class="lrow" href="#palm-coast"><img class="tn" data-a="pcc" alt="" style="object-fit:cover"><div><h3>Palm Coast</h3><span class="chip">Open world</span><span class="chip">Driving</span></div><div class="meta"><span class="tag new">NEW!</span></div></a>
   <a class="lrow" href="#deeper-than-us"><img class="tn" data-a="dtu" alt="" style="object-fit:cover"><div><h3>Deeper Than Us</h3><span class="chip">Survival</span><span class="chip">Single player</span></div><div class="meta"><span class="tag">Coming 2027</span></div></a>
   <a class="lrow" href="#gold-hunt"><span class="tn art art-gh"><img class="lg" data-a="ghlogo" alt=""></span><div><h3>Gold Hunt</h3><span class="chip">Mining</span><span class="chip">Adventure</span></div><div class="meta"><span class="tag g">Jan 15, 2027</span></div></a>
-  <a class="lrow" href="#war-of-legacy"><img class="tn poster-thumb" src="posters/war-of-legacy.png" width="1024" height="437" alt="" loading="lazy">
+  <a class="lrow" href="#war-of-legacy"><img class="tn poster-thumb" src="posters/war-of-legacy.png" alt="" loading="lazy">
    <div><h3>War of Legacy</h3></div><div class="meta"><span class="tag">Coming 2027</span></div></a>
-  <a class="lrow" href="#deeper-than-us-chapter-2"><img class="tn poster-thumb" src="posters/deeper-than-us-chapter-2.png" width="1024" height="504" alt="" loading="lazy">
+  <a class="lrow" href="#deeper-than-us-chapter-2"><img class="tn poster-thumb" src="posters/deeper-than-us-chapter-2.png" alt="" loading="lazy">
    <div><h3>Deeper Than Us: Chapter 2</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
-  <a class="lrow" href="#broken-time"><img class="tn poster-thumb" src="posters/broken-time.png" width="1024" height="475" alt="" loading="lazy">
+  <a class="lrow" href="#broken-time"><img class="tn poster-thumb" src="posters/broken-time.png" alt="" loading="lazy">
    <div><h3>Broken Time</h3></div><div class="meta"><span class="tag">Coming 2028</span></div></a>
  </div>
 </section>
