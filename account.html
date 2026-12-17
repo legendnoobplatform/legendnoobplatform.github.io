@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Account · LegendNoob Platform</title>
+  <link rel="stylesheet" href="community.css">
+  <script src="community.bundle.js" defer></script>
+</head>
+<body class="account-page">
+  <main data-account>
+    <a href="./">LegendNoob Platform</a>
+    <h1>Your account</h1>
+    <p role="status" aria-live="polite"></p>
+    <form data-access method="post">
+      <fieldset disabled>
+        <legend>Sign in or create an account</legend>
+        <div data-email-access hidden>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div class="account-actions">
+          <button value="signin">Sign in</button>
+          <button value="signup">Create account</button>
+          <button type="button" data-reset>Reset password</button>
+        </div>
+        </div>
+        <button type="button" data-google>Continue with Google</button>
+      </fieldset>
+    </form>
+    <section data-recovery hidden>
+      <h2>Choose a new password</h2>
+      <form method="post">
+        <label for="new-password">New password (at least 12 characters)</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+        <button>Save new password</button>
+      </form>
+    </section>
+    <section data-signed-in hidden>
+      <h2>You’re signed in</h2>
+      <a href="./#games">Browse games</a>
+      <button type="button" data-signout>Sign out</button>
+    </section>
+    <p><a href="privacy.html">Privacy Policy</a></p>
+  </main>
+</body>
+</html>

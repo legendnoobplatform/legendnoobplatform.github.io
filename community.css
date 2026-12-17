@@ -1,0 +1,15 @@
+.account-page{margin:0;background:#0e1319;color:#e8eef5;font:16px/1.5 system-ui,sans-serif}
+.account-page main{max-width:36rem;margin:3rem auto;padding:0 1rem}
+.account-page a,.community-panel a{color:#77bdf5}
+.account-page form,.account-page fieldset{display:grid;gap:.65rem}
+.account-page fieldset{border:1px solid #354354;border-radius:6px;padding:1rem}
+.account-page fieldset[disabled]{opacity:.65}
+.account-page input,.community-panel textarea{box-sizing:border-box;width:100%;background:#111b25;color:#f2f6fc;border:1px solid #4c5d70;border-radius:4px;padding:.65rem;font:inherit}
+.account-page button{background:#1a344d;color:#f2f6fc;border:1px solid #4a6d92;border-radius:4px;padding:.6rem .8rem;font:inherit;cursor:pointer}
+.account-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.account-page [hidden],.community-panel [hidden]{display:none}
+.community-panel{margin-top:2rem;padding:1rem;border:1px solid #2b3d50;border-radius:6px;background:#121a24}
+.community-panel form:not([hidden]){display:grid;gap:.6rem;max-width:46rem}
+.community-panel button{justify-self:start}
+.community-panel article{border-top:1px solid #2b3d50;padding:.6rem 0;overflow-wrap:anywhere}
+.community-panel p{white-space:pre-wrap}

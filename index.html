@@ -268,6 +268,7 @@ td a.btn,td a.btn:hover{text-decoration:none}
 .lrow .poster-thumb{display:block;width:100%;height:auto;object-fit:contain;background:#080c11}
 .game-poster{display:block;width:min(100%,1024px);height:auto;border-radius:6px;margin-top:20px}
 </style>
+<link rel="stylesheet" href="community.css">
 </head>
 <body>
 <noscript><div class="ann">This site needs JavaScript to show images and pages.</div></noscript>
@@ -275,6 +276,7 @@ td a.btn,td a.btn:hover{text-decoration:none}
 <header><div class="wrap bar">
  <a class="brand" href="#home" aria-label="LegendNoob Platform home"><img data-a="logo" alt="LegendNoob Studios"></a>
  <nav aria-label="Main"><a href="#home" data-n="home">Store</a><a href="#games" data-n="games">Games</a><a href="#downloads" data-n="downloads">Downloads</a><a href="#studio" data-n="studio">Studio</a></nav>
+ <a class="btn alt" href="account.html">Account</a>
  <a class="wlink" href="#wishlist" data-n="wishlist">Wishlist<span class="cnt" id="wlc">0</span></a>
 </div></header>
 
@@ -390,6 +392,7 @@ td a.btn,td a.btn:hover{text-decoration:none}
 <section data-view id="v-palm-coast">
  <div class="crumbs"><a href="#games">All games</a><span aria-hidden="true">›</span><span>Open world</span><span aria-hidden="true">›</span><span>Palm Coast</span></div>
  <h1 class="gtitle">Palm Coast</h1>
+ <p class="sub" data-download-total title="One request per build and signed-in account per day.">Download requests unavailable</p>
  <div class="gp">
   <div class="gmain">
    <div class="media" data-media>
@@ -579,7 +582,8 @@ td a.btn,td a.btn:hover{text-decoration:none}
 <footer><div class="wrap fbar">
  <div class="fl"><img data-a="logo" alt="LegendNoob Studios"><span>© 2026 LegendNoob Studios. All rights reserved.</span></div>
  <nav aria-label="Footer"><a href="#home">Store</a><a href="#games">Games</a><a href="#downloads">Downloads</a><a href="#studio">Studio</a></nav>
-</div></footer>
+</div> <p><a href="privacy.html">Privacy Policy</a></p>
+</footer>
 
 <script>
 /* Embedded media, defined once and shared by every element that uses it. */
@@ -663,5 +667,19 @@ F.forEach(function(i){i.addEventListener('change',filt)});
 clr.addEventListener('click',function(){F.forEach(function(i){i.checked=false});filt()});
 })();
 </script>
+<template id="community-template">
+  <section class="community-panel">
+    <h2>Comments</h2>
+    <div data-comments></div>
+    <p data-comment-tip><a href="account.html">Sign in to leave a comment</a></p>
+    <form method="post" hidden>
+      <label for="comment">Your comment</label>
+      <textarea rows="4" maxlength="1000" required></textarea>
+      <button class="btn">Submit for review</button>
+    </form>
+    <p role="status" aria-live="polite"></p>
+  </section>
+</template>
+<script src="community.bundle.js" defer></script>
 </body>
 </html>
