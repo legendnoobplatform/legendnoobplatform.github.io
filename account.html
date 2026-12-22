@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
   <title>Account · LegendNoob Platform</title>
   <link rel="stylesheet" href="community.css">
   <script src="community.bundle.js" defer></script>
+  <script src="profile.js" defer></script>
 </head>
 <body class="account-page">
   <main data-account>
@@ -40,7 +41,18 @@
       </form>
     </section>
     <section data-signed-in hidden>
-      <h2>You’re signed in</h2>
+      <h2>Your profile</h2>
+      <img id="profile-picture" alt="Your profile picture" width="96" height="96" hidden>
+      <form id="profile-settings" method="post">
+        <label for="profile-name">Display name</label>
+        <input id="profile-name" name="displayName" required minlength="2" maxlength="32" autocomplete="nickname">
+        <label for="avatar-file">Profile picture (PNG, JPEG or WebP)</label>
+        <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+        <label><input name="removeAvatar" type="checkbox"> Remove the current picture</label>
+        <button type="submit">Save profile</button>
+      </form>
+      <p id="profile-status" role="status"></p>
+      <a href="./#wishlist">Your wishlist</a>
       <a href="./#games">Browse games</a>
       <button type="button" data-signout>Sign out</button>
     </section>

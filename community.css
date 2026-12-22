@@ -13,3 +13,6 @@
 .community-panel button{justify-self:start}
 .community-panel article{border-top:1px solid #2b3d50;padding:.6rem 0;overflow-wrap:anywhere}
 .community-panel p{white-space:pre-wrap}
+#profile-picture{display:block;object-fit:contain;border-radius:50%;background:#182432}
+#profile-picture[hidden]{display:none}
+#profile-settings input[type=checkbox]{width:auto}
