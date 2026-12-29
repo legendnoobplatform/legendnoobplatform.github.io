@@ -4,6 +4,7 @@ const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
 const sitemap = [];
+const gameImages = [];
 const file = (key, lang) => key === 'home' ? (lang === 'tr' ? '/tr.html' : '/') : '/' + key + (lang === 'tr' ? '-tr' : '') + '.html';
 const two = (en,tr) => ({en,tr});
 const arcade = [
@@ -207,6 +208,7 @@ for(const lang of ['en','tr']) {
     return `<div class="poster-box ${g.id}">${studioCover(g)}</div>`;
   }
   for(const g of games) {
+    gameImages.push({url:root + url(g.id), images:[g.cover, ...(g.pictures || [])]});
     const specs = g.id==='palm-coast'?t('Minimum · GTX 1030 or better, 4 GB RAM, 4 GB VRAM, 2 GB SSD','Minimum · GTX 1030 veya üstü, 4 GB RAM, 4 GB VRAM, 2 GB SSD'):t('To be announced','Duyurulacak');
     page(g.id,g.title+' | LegendNoob Studios',g.about[lang],`${back('games')}
       <section id="v-${g.id}">
@@ -226,6 +228,7 @@ for(const lang of ['en','tr']) {
       {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g.type[lang],...(g.platforms?{gamePlatform:['Windows','macOS','Linux','Android','iOS']}:{} )}});
   }
   for(const g of arcade) {
+    gameImages.push({url:root + url(g.id), images:[g.id + '.webp']});
     const title = t('Play '+g.title+' Online Free | LegendNoob Arcade',g.title+' Ücretsiz Oyna | LegendNoob Arcade');
     const best = t('Best','Rekor');
     const sound = t('Sound effects','Ses efektleri');
@@ -262,4 +265,11 @@ for(const lang of ['en','tr']) {
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}
+</urlset>`);
+write('game-images.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${gameImages.map(({url,images})=>`  <url>
+    <loc>${url}</loc>
+${images.map(name=>`    <image:image><image:loc>${root}/${name}</image:loc></image:image>`).join('\n')}
+  </url>`).join('\n')}
 </urlset>`);
