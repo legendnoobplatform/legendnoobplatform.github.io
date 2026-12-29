@@ -6,7 +6,7 @@
   const form = document.getElementById('profile-settings');
   if (form) startProfile(form);
   const list = document.getElementById('wlist');
-  if (list) startWishlist(list);
+  if (list || document.getElementById('wlc')) startWishlist(list);
 
   function watchUser(callback) {
     let previous;
@@ -95,12 +95,13 @@
   }
 
   function startWishlist(list) {
-    const rows = [...list.querySelectorAll('[data-wr]')];
-    const games = new Set(rows.map(row => row.dataset.wr));
+    const rows = [...document.querySelectorAll('[data-wr]')];
+    const games = new Set(['palm-coast', 'chapter-two', 'war-of-legacy', 'broken-time', 'dtu', 'gh']);
+    const localize = (english, turkish) => document.documentElement.lang === 'tr' ? turkish : english;
     const buttons = [...document.querySelectorAll('[data-wl]')];
     const empty = document.getElementById('wempty');
     const badge = document.getElementById('wlc');
-    const status = document.getElementById('wishlist-sync-status');
+    const status = document.getElementById('wishlist-sync-status') || document.createElement('span');
     const importButton = document.getElementById('merge-local-wishlist');
     let guest = new Set();
     try {
@@ -118,14 +119,16 @@
       for (const button of buttons) {
         const key = button.dataset.wl;
         button.disabled = waiting || loadFailed || pending.has(key);
-        if (!list.contains(button)) {
+        if (!list?.contains(button)) {
           const active = items.has(key);
-          button.textContent = active ? '✓ On your wishlist' : '+ Add to wishlist';
+          button.textContent = active ? localize('✓ On your wishlist','✓ İstek listende') : localize('+ Add to wishlist','+ İstek listesine ekle');
           button.classList.toggle('on', active);
           button.setAttribute('aria-pressed', String(active));
         }
       }
       badge.textContent = String(items.size);
+      badge.hidden = !items.size;
+      if (!list) return;
       empty.hidden = waiting || loadFailed || items.size > 0;
       importButton.hidden = !user || [...guest].every(key => owned.has(key));
       importButton.disabled = waiting || loadFailed || pending.size > 0;
@@ -137,7 +140,7 @@
       pending.clear();
       waiting = Boolean(id);
       loadFailed = false;
-      status.textContent = id ? 'Loading your saved wishlist…' : 'Saved on this browser while signed out.';
+      status.textContent = id ? localize('Loading your saved wishlist…','İstek listen yükleniyor…') : localize('Saved on this browser while signed out.','Oturum kapalıyken bu tarayıcıya kaydedilir.');
       render();
       if (!id) return;
       const { data, error } = await client.from('legend_wishlist').select('game').eq('user_id', id);
@@ -145,7 +148,7 @@
       waiting = false;
       loadFailed = Boolean(error);
       if (!error) owned = new Set(data.map(row => row.game).filter(game => games.has(game)));
-      status.textContent = error ? 'Could not load your wishlist. Reload to retry.' : 'Saved to your account.';
+      status.textContent = error ? localize('Could not load your wishlist. Reload to retry.','Liste yüklenemedi. Sayfayı yenile.') : localize('Saved to your account.','Hesabına kaydedildi.');
       render();
     });
     for (const button of buttons) button.addEventListener('click', async () => {
@@ -167,15 +170,15 @@
         : await table.upsert({ user_id: owner, game: key }, { ignoreDuplicates: true });
       if (user !== owner) return;
       pending.delete(key);
-      if (error) status.textContent = 'Could not save the change. Try again.';
+      if (error) status.textContent = localize('Could not save the change. Try again.','Değişiklik kaydedilemedi. Yeniden dene.');
       else {
         if (remove) owned.delete(key);
         else owned.add(key);
-        status.textContent = 'Saved to your account.';
+        status.textContent = localize('Saved to your account.','Hesabına kaydedildi.');
       }
       render();
     });
-    importButton.addEventListener('click', async () => {
+    importButton?.addEventListener('click', async () => {
       if (!user || waiting || pending.size) return;
       const owner = user;
       const newGames = [...guest].filter(key => !owned.has(key));
@@ -186,7 +189,7 @@
       if (user !== owner) return;
       waiting = false;
       if (!error) for (const game of newGames) owned.add(game);
-      status.textContent = error ? 'Could not import the wishlist. Try again.' : 'Browser wishlist imported.';
+      status.textContent = error ? localize('Could not import the wishlist. Try again.','Liste içe aktarılamadı. Yeniden dene.') : localize('Browser wishlist imported.','Liste içe aktarıldı.');
       render();
     });
   }
