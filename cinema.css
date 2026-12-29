@@ -1,0 +1,23 @@
+.cinema{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;background:#112237;overflow:hidden;box-shadow:0 14px 35px #040f1a44;border-radius:5px}
+.reel{display:grid;place-items:center;align-self:stretch;background:linear-gradient(90deg,#061321b8,#0f1f35ed),url(/orbit-break.webp) center/cover}
+.reel video{background:#081221;aspect-ratio:9/16;height:clamp(530px,72svh,735px);width:auto;box-shadow:0 0 45px #0308178c}
+.feature{padding:24px clamp(24px,3.6vw,54px) 30px}
+.feature .row{margin-bottom:18px}
+.feature h1{margin:6px 0 12px;font-size:clamp(26px,3.15vw,39px)}
+.feature h1 span{color:var(--ice)}
+.feature h1+p{color:#c2d4e4;font-size:15px;max-width:54ch}
+.lineup{display:grid;gap:6px;margin:24px 0}
+.lineup a{display:flex;align-items:center;gap:clamp(10px,1.35vw,19px);background:linear-gradient(100deg,#152a3d,#203e57);overflow:hidden;border-radius:3px;padding-right:15px}
+.lineup a:is(:hover,:focus-visible){background:#2d5572}
+.lineup img{object-fit:cover;width:29%;height:clamp(68px,5.9vw,85px)}
+.lineup b{display:block;letter-spacing:-.02em;font-size:clamp(16px,1.55vw,20px)}
+.lineup small{display:block;font-size:13px;color:#bad1e7}
+.go,.press-links,.press-links a{display:flex;align-items:center}
+.go{gap:6px;margin-left:auto;color:var(--ice);font-size:14px;font-weight:700}
+.press-links{gap:10px 20px;flex-wrap:wrap}
+.press-links a{color:#c2d9ee;font-size:13px;gap:6px}
+.press-links a:hover{color:white;text-decoration:underline}
+.press-links svg,.go svg{width:15px;height:16px}
+@media(max-width:910px){.go span{display:none}.feature{padding:18px}.cinema{grid-template-columns:44% minmax(0,1fr)}.feature h1+p{font-size:14px}.press-links{column-gap:13px}.lineup{margin:16px 0}}
+@media(max-width:730px){.cinema{display:flex;flex-direction:column;align-items:stretch}.reel video{width:min(100%,35svh);height:auto}.feature .row{margin:0}.feature{padding:12px 18px 22px}.feature .eyebrow{margin-top:8px}.feature h1{font-size:clamp(21px,6.4vw,30px)}}
+@media(max-width:390px){.lineup small,.press-links a{font-size:12px}.lineup a{padding-right:9px}.feature{padding-inline:12px}}

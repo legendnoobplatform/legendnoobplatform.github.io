@@ -4,6 +4,8 @@ const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
 const sitemap = [];
+const films = new Map();
+const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const gameImages = [];
 const file = (key, lang) => key === 'home' ? (lang === 'tr' ? '/tr.html' : '/') : '/' + key + (lang === 'tr' ? '-tr' : '') + '.html';
 const two = (en,tr) => ({en,tr});
@@ -144,6 +146,8 @@ for(const lang of ['en','tr']) {
 
   function page(key,title,description,content,{section=key,cover='sunset-rush.webp',schema={},game=''}={}) {
     const canonical = root + url(key);
+    const film = key === 'trailer';
+    if(film) films.set(canonical,schema);
     const hidden = key==='wishlist';
     if(!hidden) sitemap.push(canonical);
     const data = {'@context':'https://schema.org','@type':key==='home'?'WebSite':'WebPage',name:key==='home'?'LegendNoob Platform':title,
@@ -162,7 +166,12 @@ for(const lang of ['en','tr']) {
   ${altLinks}
   <link rel="icon" href="/icon.png">
   <meta property="og:site_name" content="LegendNoob Platform">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${film?'video.other':'website'}">${film?`
+  <meta property="og:video" content="${schema.contentUrl}">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="720">
+  <meta property="og:video:height" content="1280">
+  <link rel="stylesheet" href="/cinema.css">`:''}
   <meta property="og:locale" content="${t('en_US','tr_TR')}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
@@ -204,9 +213,12 @@ for(const lang of ['en','tr']) {
   function pictureStrip(g) {
     return (g.pictures || shots(g)).map((img,n)=>`<button class="peek" aria-label="${view} · ${g.title} · ${n+1}" aria-pressed="false"><img src="/${img}" alt="" loading="lazy"></button>`).join('');
   }
+  const watch = t('Watch trailer','Fragmanı izle');
+  const screening = `<a class="more" href="${url('trailer')}">${icon('play')}${watch} · 0:12</a>`;
   const hero = `<section class="hero" aria-label="${t('Featured games','Öne çıkan oyunlar')}">
     <h1 class="sr">${t('LegendNoob Platform — Free browser games and studio games','LegendNoob Platform — Ücretsiz tarayıcı oyunları ve büyük oyunlar')}</h1>
     <div class="shelf-line"><h2>${t('Featured games','Öne çıkan oyunlar')}</h2><span></span>
+    <a class="more" href="${url('trailer')}" aria-label="${watch} · LegendNoob Arcade 2.1">${icon('play')}${t('Trailer','Fragman')}</a>
     <button data-shift="-1" aria-label="${t('Previous game','Önceki oyun')}">${icon('left')}</button>
     <button data-shift="1" aria-label="${t('Next game','Sonraki oyun')}">${icon('right')}</button></div>
     ${featured.map((g,i)=>`<article class="slide ${g.id}" ${i?'hidden':''}>
@@ -270,7 +282,43 @@ for(const lang of ['en','tr']) {
   }
   const arcadeDesc = t('Play 3 races, 4 space missions and 12 puzzles for free. Your progress stays in this browser.','3 yarış, 4 uzay görevi ve 12 bulmacayı ücretsiz oyna. İlerlemen bu tarayıcıya kaydedilir.');
   page('arcade',t('Free 3D Browser Games | LegendNoob Arcade','Ücretsiz 3D Mini Oyunlar Oyna | LegendNoob Arcade'),arcadeDesc,
-    heading(browserGames,arcadeDesc) + grid(arcade) + library + challenge);
+    heading(browserGames,arcadeDesc) + screening + '<br>' + grid(arcade) + library + challenge);
+  const filmName=t('LegendNoob Arcade 2.1 trailer','LegendNoob Arcade 2.1 fragmanı');
+  const filmDesc=t('Watch the coastal race in Sunset Rush, the flagship battle in Orbit Break and the ice puzzles in Gem Shift. Play all 19 stages free in your browser.','Sunset Rush’ın sahil yarışını, Orbit Break’in uzay savaşını ve Gem Shift’in buzlu bulmacalarını izle. 19 bölümü tarayıcında ücretsiz oyna.');
+  const filmPoster='arcade-19-poster.jpg';
+  const filmFile='arcade-19.mp4';
+  const kitUrl='https://github.com/legendnoobplatform/legendnoobplatform.github.io/releases/download/arcade-v2.1.0/LegendNoob-2.1-Tanitim.zip';
+  const filmInfo={'@type':'VideoObject',name:filmName,description:filmDesc,
+    thumbnailUrl:[root+'/'+filmPoster],contentUrl:root+'/'+filmFile,uploadDate:'2026-12-29T11:35:11Z',
+    duration:'PT12S',inLanguage:'tr',subtitleLanguage:'en',isAccessibleForFree:true};
+  const filmGames = [t('3 coastal races','3 sahil yarışı'),t('4 space missions','4 uzay görevi'),t('12 crystal puzzles','12 kristal bulmacası')];
+  page('trailer', filmName+' | LegendNoob Studios', filmDesc, `
+    <div class="cinema">
+      <div class="reel">
+        <video controls playsinline muted preload="metadata" width="720" height="1280" aria-label="${filmName}" poster="/${filmPoster}" src="/${filmFile}">
+          <track kind="subtitles" src="/arcade-en.vtt" srclang="en" label="English"${t(' default','')}>
+          <a href="/${filmFile}">${watch}</a>
+        </video>
+      </div>
+      <section class="feature">
+        <div class="row"><a class="more" href="${url('arcade')}">${icon('left')}${browserGames}</a><div class="actions">${share}</div></div>
+        <p class="eyebrow">${t('Trailer','Fragman')} &nbsp; / &nbsp; 00:12</p>
+        <h1>LegendNoob Arcade <span>2.1</span></h1>
+        <p>${filmDesc}</p>
+        <div class="lineup">${arcade.map((g,i)=>`
+          <a href="${url(g.id)}">
+            <img src="/${shots(g)[i===0?0:3]}" width="128" height="72" alt="">
+            <span><b>${g.title}</b><small>${filmGames[i]}</small></span>
+            <span class="go">${icon('play')}<span>${t('Play','Oyna')}</span></span>
+          </a>`).join('')}
+        </div>
+        <div class="press-links">
+          <a href="https://youtube.com/shorts/NdqsWg9_5js">${icon('play')}YouTube Shorts</a>
+          <a href="/${filmFile}" download="LegendNoob-19.mp4">${icon('download')}MP4</a>
+          <a href="${kitUrl}">${icon('download')}${t('Press kit','Tanıtım paketi')} (ZIP)</a>
+        </div>
+      </section>
+    </div>`,{section:'arcade',cover:filmPoster,schema:filmInfo});
   const studioDesc = t('Follow upcoming releases, watch trailers and add games to your wishlist.','Yeni oyunları takip et, fragmanları izle ve beğendiklerini istek listene ekle.');
   const filterForm = `<div class="filters">${Object.entries(filters).map(([id,name])=>`<label><input value="${id}" type="checkbox"><span>${name[lang]}</span></label>`).join('')}<button id="clear" hidden>${t('Clear filters','Temizle')}</button></div>
     <p id="matches" role="status"></p>`;
@@ -279,7 +327,7 @@ for(const lang of ['en','tr']) {
   page('downloads',nav.downloads+' | LegendNoob Studios',downloads,heading(nav.downloads,downloads)+
     `<a class="primary" href="${url('arcade')}">${icon('gamepad')}${browserGames}</a><div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
   const bio=t('LegendNoob Studios is an independent studio building games for browsers, desktop and mobile. We make quick arcade challenges and larger games like Palm Coast, Gold Hunt and Deeper Than Us.','LegendNoob Studios, tarayıcı, bilgisayar ve mobil cihazlar için oyun geliştiren bağımsız bir stüdyo. Kısa mini oyunların yanı sıra Palm Coast, Gold Hunt ve Deeper Than Us gibi büyük projeler üzerinde çalışıyoruz.');
-  page('studio',t('About LegendNoob Studios','LegendNoob Studios hakkında'),bio,heading('LegendNoob Studios',bio)+shelf('gamepad','arcade',browserGames,arcade)+shelf('monitor','games',studioGames,games));
+  page('studio',t('About LegendNoob Studios','LegendNoob Studios hakkında'),bio,heading('LegendNoob Studios',bio)+screening+shelf('gamepad','arcade',browserGames,arcade)+shelf('monitor','games',studioGames,games));
   page('wishlist',wish+' | LegendNoob Platform',wish,heading(wish,t('Sign in to sync your wishlist across devices.','İstek listeni diğer cihazlarında da görmek için giriş yap.'))+`
     <p id="wishlist-sync-status" role="status"></p>
     <button id="merge-local-wishlist" class="secondary" hidden>${t('Import this browser’s wishlist','Tarayıcıdaki listeyi içe aktar')}</button>
@@ -376,8 +424,22 @@ for(const lang of ['en','tr']) {
   }
 }
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemap.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${sitemap.map(url=>{
+  const f=films.get(url);
+  if(!f) return `  <url><loc>${xml(url)}</loc></url>`;
+  return `  <url>
+    <loc>${xml(url)}</loc>
+    <video:video>
+      <video:thumbnail_loc>${xml(f.thumbnailUrl[0])}</video:thumbnail_loc>
+      <video:title>${xml(f.name)}</video:title>
+      <video:description>${xml(f.description)}</video:description>
+      <video:content_loc>${xml(f.contentUrl)}</video:content_loc>
+      <video:duration>12</video:duration>
+      <video:publication_date>${f.uploadDate}</video:publication_date>
+    </video:video>
+  </url>`;
+}).join('\n')}
 </urlset>`);
 write('game-images.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

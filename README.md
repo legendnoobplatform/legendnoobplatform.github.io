@@ -4,6 +4,8 @@
 
 **[Play in English](https://legendnoobplatform.github.io/arcade.html) · [Türkçe oyna](https://legendnoobplatform.github.io/arcade-tr.html)**
 
+[Watch the trailer](https://legendnoobplatform.github.io/trailer.html) · [Fragmanı izle](https://legendnoobplatform.github.io/trailer-tr.html) · [YouTube Shorts](https://youtube.com/shorts/NdqsWg9_5js) · [Tanıtım paketi (ZIP)](https://github.com/legendnoobplatform/legendnoobplatform.github.io/releases/download/arcade-v2.1.0/LegendNoob-2.1-Tanitim.zip)
+
 Drive three timed routes, fly four combat missions and beat twelve crystal puzzles. Your browser remembers your unlocked stages and best race times. Choose a second mode for endless play or a daily board, or switch to Classic. All three games are free in your browser. Play with touch or keyboard and send a friend your score link at the end of a round.
 
 | Game | First challenge | Oyna |

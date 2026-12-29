@@ -1,5 +1,6 @@
 https://legendnoobplatform.github.io/
 https://legendnoobplatform.github.io/arcade.html
+https://legendnoobplatform.github.io/trailer.html
 https://legendnoobplatform.github.io/games.html
 https://legendnoobplatform.github.io/downloads.html
 https://legendnoobplatform.github.io/studio.html
@@ -14,6 +15,7 @@ https://legendnoobplatform.github.io/orbit-break.html
 https://legendnoobplatform.github.io/gem-shift.html
 https://legendnoobplatform.github.io/tr.html
 https://legendnoobplatform.github.io/arcade-tr.html
+https://legendnoobplatform.github.io/trailer-tr.html
 https://legendnoobplatform.github.io/games-tr.html
 https://legendnoobplatform.github.io/downloads-tr.html
 https://legendnoobplatform.github.io/studio-tr.html

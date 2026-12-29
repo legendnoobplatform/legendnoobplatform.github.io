@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url><loc>https://legendnoobplatform.github.io/</loc></url>
   <url><loc>https://legendnoobplatform.github.io/arcade.html</loc></url>
+  <url>
+    <loc>https://legendnoobplatform.github.io/trailer.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://legendnoobplatform.github.io/arcade-19-poster.jpg</video:thumbnail_loc>
+      <video:title>LegendNoob Arcade 2.1 trailer</video:title>
+      <video:description>Watch the coastal race in Sunset Rush, the flagship battle in Orbit Break and the ice puzzles in Gem Shift. Play all 19 stages free in your browser.</video:description>
+      <video:content_loc>https://legendnoobplatform.github.io/arcade-19.mp4</video:content_loc>
+      <video:duration>12</video:duration>
+      <video:publication_date>2026-12-29T11:35:11Z</video:publication_date>
+    </video:video>
+  </url>
   <url><loc>https://legendnoobplatform.github.io/games.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/downloads.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/studio.html</loc></url>
@@ -16,6 +27,17 @@
   <url><loc>https://legendnoobplatform.github.io/gem-shift.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/arcade-tr.html</loc></url>
+  <url>
+    <loc>https://legendnoobplatform.github.io/trailer-tr.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://legendnoobplatform.github.io/arcade-19-poster.jpg</video:thumbnail_loc>
+      <video:title>LegendNoob Arcade 2.1 fragmanı</video:title>
+      <video:description>Sunset Rush’ın sahil yarışını, Orbit Break’in uzay savaşını ve Gem Shift’in buzlu bulmacalarını izle. 19 bölümü tarayıcında ücretsiz oyna.</video:description>
+      <video:content_loc>https://legendnoobplatform.github.io/arcade-19.mp4</video:content_loc>
+      <video:duration>12</video:duration>
+      <video:publication_date>2026-12-29T11:35:11Z</video:publication_date>
+    </video:video>
+  </url>
   <url><loc>https://legendnoobplatform.github.io/games-tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/downloads-tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/studio-tr.html</loc></url>
