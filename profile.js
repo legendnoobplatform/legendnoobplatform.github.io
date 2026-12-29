@@ -3,6 +3,11 @@
 (() => {
   const isSite=window===window.top&&!document.querySelector('script[src="/desk.js"]');
   const revision=document.body.dataset.storeRev;
+  const publicSite=['legendnoobplatform.github.io','127.0.0.1','localhost'].includes(location.hostname);
+  if(isSite&&publicSite&&'serviceWorker' in navigator){
+    // Update the navigation worker from the server, including on old page versions.
+    navigator.serviceWorker.register('/store-worker.js',{updateViaCache:'none'}).catch(()=>{});
+  }
   const tr=document.documentElement.lang==='tr';
   const pages=new Set(['home','games','friends','downloads','wishlist','studio','deeper-than-us','palm-coast']);
   const page=document.body.dataset.page;
@@ -19,13 +24,13 @@
     location.replace(url.href);
   }
   if(isSite&&legacy()){
-    reloadStore('22');
+    reloadStore('23');
     return;
   }
   if(isSite&&page){
     window.addEventListener('pageshow',async event=>{
-      if(legacy()){reloadStore('22');return}
-      if(!event.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+      if(legacy()){reloadStore('23');return}
+      if(!event.persisted&&performance.getEntriesByType?.('navigation')[0]?.type!=='back_forward')return;
       // A restored history entry may predate the current deployment.
       try{
         const r=await fetch('/store-version.txt',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(5000)});

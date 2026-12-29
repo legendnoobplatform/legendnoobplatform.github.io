@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const revision='22';
+const revision='23';
 write('store-version.txt',revision);
 const sitemap = [], catalog=[];
 
