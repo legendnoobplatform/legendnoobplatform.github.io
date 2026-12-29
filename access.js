@@ -17,8 +17,13 @@
     const k=link.dataset.path;
     link.href=k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html';
   }
+  const allowed=new Set(['friends','downloads']);
+  let next=params.get('next');
+  if(returned && !next){try{next=sessionStorage.getItem('ln.destination')}catch{}}
+  if(!allowed.has(next)) next=null;
+  try{sessionStorage.removeItem('ln.destination')}catch{}
   const languageLink=el('#lang');
-  languageLink.href='/account.html?lang='+t('tr','en');
+  languageLink.href='/account.html?lang='+t('tr','en')+(next?'&next='+next:'');
   languageLink.textContent=t('TR','EN');
   const note=el('#note'),access=el('[data-access]'),fields=el('fieldset');
   const signedIn=el('[data-signed-in]'),recovery=el('[data-recovery]'),reset=el('[data-reset]');
@@ -70,6 +75,10 @@
     if(first||event==='SIGNED_OUT'||event==='SIGNED_IN'){
       if(!signed&&returned&&first) message(t('Sign-in link expired or cancelled. Try again in the same browser.','Giriş iptal edildi veya bağlantı geçersiz. Aynı tarayıcıda yeniden dene.'),true);
       else message();
+    }
+    if(signed && !recovering && next && (event==='INITIAL_SESSION'||event==='SIGNED_IN')){
+      const target=next;next=null;
+      setTimeout(()=>{if(signed&&!recovering)location.replace('/'+target+t('','-tr')+'.html')},200);
     }
     if(first && returned) history.replaceState(null,'','/account.html?lang='+document.documentElement.lang);
     render();
@@ -125,6 +134,7 @@
     const target=new URL(data.url);
     if(target.origin!=='https://yntpngkwcvvnnrpprwhg.supabase.co')throw Error();
     message(t('Opening Google…','Google açılıyor…'));
+    if(next)try{sessionStorage.setItem('ln.destination',next)}catch{}
     location.assign(target.href);
   });
   window.addEventListener('pageshow',event=>{if(event.persisted){message();render()}});

@@ -1,35 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://legendnoobplatform.github.io/</loc></url>
   <url><loc>https://legendnoobplatform.github.io/games.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/studio.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/downloads.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/palm-coast.html</loc></url>
-  <url>
-    <loc>https://legendnoobplatform.github.io/deeper-than-us.html</loc>
-    <video:video>
-      <video:thumbnail_loc>https://legendnoobplatform.github.io/dtu.jpeg</video:thumbnail_loc>
-      <video:title>Deeper Than Us Chapter 1 trailer</video:title>
-      <video:description>Stay deep. Stay alive. Watch the trailer for the first chapter of our atmospheric single-player survival game. Deeper Than Us is in development for desktop and mobile, with a 2027 release window.</video:description>
-      <video:content_loc>https://legendnoobplatform.github.io/trailer.mp4</video:content_loc>
-      <video:duration>25</video:duration>
-      <video:publication_date>2026-12-29T13:33:55+03:00</video:publication_date>
-    </video:video>
-  </url>
+  <url><loc>https://legendnoobplatform.github.io/deeper-than-us.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/games-tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/studio-tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/downloads-tr.html</loc></url>
   <url><loc>https://legendnoobplatform.github.io/palm-coast-tr.html</loc></url>
-  <url>
-    <loc>https://legendnoobplatform.github.io/deeper-than-us-tr.html</loc>
-    <video:video>
-      <video:thumbnail_loc>https://legendnoobplatform.github.io/dtu.jpeg</video:thumbnail_loc>
-      <video:title>Deeper Than Us Bölüm 1 fragmanı</video:title>
-      <video:description>Derinlerde kal, hayatta kal. Atmosferik, tek oyunculu hayatta kalma oyunumuzun ilk bölümünün fragmanını izle. Bilgisayar ve mobil cihazlar için geliştirilen Deeper Than Us’ın 2027’de çıkması planlanıyor.</video:description>
-      <video:content_loc>https://legendnoobplatform.github.io/trailer.mp4</video:content_loc>
-      <video:duration>25</video:duration>
-      <video:publication_date>2026-12-29T13:33:55+03:00</video:publication_date>
-    </video:video>
-  </url>
+  <url><loc>https://legendnoobplatform.github.io/deeper-than-us-tr.html</loc></url>
+
 </urlset>

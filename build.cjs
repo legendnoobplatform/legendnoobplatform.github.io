@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
 const sitemap = [];
-const films = new Map();
+
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const gameImages = [];
 const file = (key, lang) => key === 'home' ? (lang === 'tr' ? '/tr.html' : '/') : '/' + key + (lang === 'tr' ? '-tr' : '') + '.html';
@@ -12,12 +12,12 @@ const two = (en,tr) => ({en,tr});
 const games = [
   {id:'palm-coast', key:'palm-coast', title:'Palm Coast', cover:'palm-coast.webp',
    type:two('Open world · Driving','Açık dünya · Sürüş'), status:two('Being reworked','Yenileniyor'),
-   tags:['open','drive','adventure'], pictures:['pc1.webp','pc2.webp','pc3.webp','pc4.webp'],
+   tags:['open','drive','adventure'],
    about:two('Drive down Royal St through Downtown, cruise along Marina Drive at sunset and cross the Beacon Key bridge. Step out of your car to explore the waterfront on foot. Downloads are paused while we rework Palm Coast.','Downtown’da Royal St boyunca sür, gün batımında Marina Drive’ı keşfet ve Beacon Key Köprüsü’nü geç. Arabadan inip sahili yürüyerek gez. Palm Coast yenilenirken indirmelere ara verdik.')},
   {id:'deeper-than-us', key:'dtu', title:'Deeper Than Us: Chapter 1', cover:'dtu.jpeg',
-   type:two('Survival · Single player','Hayatta kalma · Tek oyunculu'), status:two('In development · 2027','Geliştiriliyor · 2027'),
-   tags:['survival','single','atmospheric'], platforms:true,
-   about:two('Stay deep. Stay alive. Watch the trailer for the first chapter of our atmospheric single-player survival game. Deeper Than Us is in development for desktop and mobile, with a 2027 release window.','Derinlerde kal, hayatta kal. Atmosferik, tek oyunculu hayatta kalma oyunumuzun ilk bölümünün fragmanını izle. Bilgisayar ve mobil cihazlar için geliştirilen Deeper Than Us’ın 2027’de çıkması planlanıyor.')},
+   type:two('Single-player + Multiplayer','Tek oyunculu + Çok oyunculu'), status:two('In development · 2027','Geliştiriliyor · 2027'),
+   tags:['survival','single','multiplayer','çok oyunculu','hayatta kalma','atmospheric'], platforms:true,
+   about:two('Explore a city on the edge of collapse. The first chapter of Deeper Than Us is in development for computers, with single-player and multiplayer modes planned for 2027.','Çöküşün eşiğindeki şehri keşfet. Deeper Than Us’ın ilk bölümünü bilgisayar için geliştiriyoruz. 2027’de tek oyunculu ve çok oyunculu modlarla çıkarmayı planlıyoruz.')},
 ];
 const paths = {
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6', compass:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0Zm-6-4-3 6-6 3 3-6Z', download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -43,7 +43,7 @@ for(const lang of ['en','tr']) {
   const t = (en,tr) => lang === 'tr' ? tr : en;
   const url = key => file(key,lang);
   const other = t('tr','en');
-  const nav = {home:t('Discover','Keşfet'),games:t('Games','Oyunlar'),studio:t('Studio','Stüdyo'),downloads:t('Downloads','İndir')};
+  const nav = {home:t('Discover','Keşfet'),games:t('Games','Oyunlar'),friends:t('Friends','Arkadaşlar'),studio:t('Studio','Stüdyo'),downloads:t('Downloads','İndir')};
   const wish = t('Wishlist','İstek listesi');
   const account = '/account.html?lang='+lang;
   const login=t('Sign in','Oturum aç');
@@ -52,7 +52,7 @@ for(const lang of ['en','tr']) {
     <div class="wrap nav">
       <a class="brand" href="${url('home')}"><img src="/logo.webp" alt="LegendNoob Studios" width="152" height="45"></a>
       <div class="sections">
-        ${Object.entries(nav).map(([id,label])=>`<a ${section===id?'class="here" aria-current="page"':''} href="${url(id)}">${id==='home'?t('Store','Mağaza'):label}</a>`).join('')}
+        ${Object.entries(nav).map(([id,label])=>`<a ${section===id?'class="here" aria-current="page"':''} href="${url(id)}">${id==='home'?t('Store','Mağaza'):label}${id==='friends'?'<span data-inbox hidden></span>':''}</a>`).join('')}
       </div>
       <div class="tools">
         <a href="${file(key,other)}" lang="${other}" hreflang="${other}" aria-label="${t('Türkçe','English')}" title="${t('Türkçe','English')}">${icon('globe')}${other.toUpperCase()}</a>
@@ -77,9 +77,8 @@ for(const lang of ['en','tr']) {
 
   function page(key,title,description,content,{section=key,cover='palm-coast.webp',schema={}}={}) {
     const canonical = root + url(key);
-    const film = Boolean(schema.video);
-    if(film) films.set(canonical,schema.video);
-    const hidden = key==='wishlist';
+
+    const hidden = ['wishlist','friends'].includes(key);
     if(!hidden) sitemap.push(canonical);
     const data = {'@context':'https://schema.org','@type':key==='home'?'WebSite':'WebPage',name:key==='home'?'LegendNoob Platform':title,
       description, url:canonical, inLanguage:lang,image:root+'/'+cover,publisher:{'@type':'Organization',name:'LegendNoob Studios',url:root+url('studio')},...schema};
@@ -97,11 +96,8 @@ for(const lang of ['en','tr']) {
   ${altLinks}
   <link rel="icon" href="/icon.png">
   <meta property="og:site_name" content="LegendNoob Platform">
-  <meta property="og:type" content="${film?'video.other':'website'}">${film?`
-  <meta property="og:video" content="${schema.video.contentUrl}">
-  <meta property="og:video:type" content="video/mp4">
-  <meta property="og:video:width" content="1280">
-  <meta property="og:video:height" content="720">`:''}
+  <meta property="og:type" content="website">
+
   <meta property="og:locale" content="${t('en_US','tr_TR')}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
@@ -110,11 +106,11 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css?v=6">
-  <script defer src="/platform.js?v=6"></script>
-  <script defer src="/community.bundle.js?v=6"></script>
-  <script defer src="/profile.js?v=6"></script>
-
+  <link rel="stylesheet" href="/platform.css?v=8">
+  <script defer src="/platform.js?v=8"></script>
+  <script defer src="/community.bundle.js?v=8"></script>
+  <script defer src="/profile.js?v=8"></script>
+  <script defer src="/members.js?v=8"></script>
 </head>
 <body data-page="${key}">
   ${header(key,section)}
@@ -133,50 +129,92 @@ for(const lang of ['en','tr']) {
   </a>`;
   const grid = `<div class="grid">${games.map(card).join('\n')}</div>`;
   const heading = (title,copy)=>`<div class="heading"><h1>${title}</h1><p>${copy}</p></div>`;
-  const trailer = `<video id="film" class="trailer" src="/trailer.mp4" controls playsinline preload="none" poster="/dtu.jpeg" aria-label="${t('Deeper Than Us trailer','Deeper Than Us fragmanı')}"></video>`;
-  const film = {'@type':'VideoObject',name:t('Deeper Than Us Chapter 1 trailer','Deeper Than Us Bölüm 1 fragmanı'),
-    description:deep.about[lang],thumbnailUrl:[root+'/dtu.jpeg'],contentUrl:root+'/trailer.mp4',
-    uploadDate:'2026-12-29T13:33:55+03:00',duration:'PT25.4S'};
+
   const feature = `<section class="hero">
     <h1 class="sr">LegendNoob Studios · Palm Coast &amp; Deeper Than Us</h1>
     <div class="shelf-line"><h2>${t('Featured game','Öne çıkan oyun')}</h2><span></span>
       <a class="more" href="${url('games')}">${t('All games','Tüm oyunlar')}${icon('arrow')}</a></div>
     <article class="slide palm-coast">
       <a class="stage" href="${url(coast.id)}" aria-label="Palm Coast">
-        <img class="backdrop" src="/palm-coast.webp" alt="" fetchpriority="high"><img class="preview" alt="" hidden>
+        <img class="backdrop" src="/palm-coast.webp" alt="" fetchpriority="high">
       </a>
-      <div class="info">
+      <div class="info"><p class="eyebrow">${t('Coastal open world','Açık dünya')}</p>
         <h2><a href="${url(coast.id)}">Palm Coast</a></h2>
-        <div class="filmstrip">${coast.pictures.map((img,n)=>`<button class="peek" aria-label="${t('Preview screenshot','Görüntüyü önizle')} ${n+1}" aria-pressed="false"><img src="/${img}" alt=""></button>`).join('')}</div>
-        <p>${t('Drive from Downtown to the Beacon Key bridge, then leave your car and explore the waterfront on foot.','Downtown’dan Beacon Key Köprüsü’ne kadar sür. Arabayı park edip sahili yürüyerek keşfet.')}</p>
+
+        <p>${coast.about[lang]}</p>
         <div class="tags">${coast.type[lang].split(' · ').map(k=>`<span>${k}</span>`).join('')}</div>
         <div class="hero-actions"><b>${coast.status[lang]}</b>${gameLink(coast)}</div>
       </div>
     </article>
   </section>
   <section class="shelf second-game">
-    <div class="shelf-line"><h2>${t('Trailer','Oyun fragmanı')}</h2><span></span><a class="more" href="${url(deep.id)}">Deeper Than Us ${icon('arrow')}</a></div>
+
     <article class="slide deep">
-      <div class="film-frame">${trailer}</div>
+      <a class="stage" href="${url(deep.id)}" aria-label="Deeper Than Us"><img src="/dtu.jpeg" alt="" loading="lazy"></a>
       <div class="info">
-        <p class="eyebrow">${deep.type[lang]}</p>
+        <p class="eyebrow">${t('Survival · Chapter 1','Hayatta kalma · Bölüm 1')}</p>
         <h2><a href="${url(deep.id)}">Deeper Than Us</a></h2>
         <p>${deep.about[lang]}</p>
-        <div class="tags"><span>PC</span><span>${t('Mobile','Mobil')}</span></div>
+        <div class="tags"><span>PC</span><span>${t('Single-player','Tek oyunculu')}</span><span>${t('Multiplayer','Çok oyunculu')}</span></div>
         <div class="hero-actions"><b>2027</b>${gameLink(deep)}</div>
       </div>
     </article>
   </section>`;
-  const bio=t('LegendNoob Studios is developing two games. Explore the coast by car in Palm Coast or watch the first chapter of the single-player survival game Deeper Than Us.','LegendNoob Studios iki oyun geliştiriyor. Palm Coast’un sahil yollarına göz at veya tek oyunculu hayatta kalma oyunu Deeper Than Us’ın ilk bölüm fragmanını izle.');
-  const storeDesc=t('See Palm Coast screenshots and watch the Deeper Than Us trailer. Follow development and release news from LegendNoob Studios.','Palm Coast ekran görüntülerini incele, Deeper Than Us fragmanını izle. LegendNoob Studios oyunlarının geliştirme ve çıkış haberlerini takip et.');
+  const bio=t('We’re an independent studio working on Palm Coast, an open-world driving game, and Deeper Than Us, a survival game for solo and multiplayer sessions.','Bağımsız oyun stüdyomuzda iki oyun geliştiriyoruz. Palm Coast’ta sahil yollarında sürüşe, Deeper Than Us’ta tek başına veya diğer oyuncularla hayatta kalmaya odaklanıyoruz.');
+  const storeDesc=t('Discover Palm Coast and Deeper Than Us. Download LegendNoob for Windows, find players and manage your wishlist.','Palm Coast ve Deeper Than Us’ı keşfet. Windows için LegendNoob’u indir, arkadaşlarını bul ve istek listeni yönet.');
   page('home','LegendNoob Studios | Palm Coast &amp; Deeper Than Us',storeDesc,feature,{schema:{alternateName:['LegendNoob Studios','LegendNoob Platform']}});
   page('games',nav.games+' | LegendNoob Studios',storeDesc,heading(nav.games,storeDesc)+grid,
     {schema:{'@type':'CollectionPage',mainEntity:{'@type':'ItemList',itemListElement:games.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:root+url(g.id)}))}}});
   page('studio',nav.studio+' | LegendNoob Studios',bio,heading('LegendNoob Studios',bio)+grid,
     {schema:{'@type':'AboutPage',mainEntity:{'@type':'Organization',name:'LegendNoob Studios',url:root,sameAs:['https://www.youtube.com/@LegendNoobreall']}}});
-  const downloads = t('Palm Coast downloads are paused during development. Deeper Than Us is not available for download yet.','Palm Coast yenilenirken indirmelere ara verdik. Deeper Than Us henüz indirilemiyor.');
-  page('downloads',nav.downloads+' | LegendNoob Studios',downloads,heading(nav.downloads,downloads)+
+  const downloads=t('Get the LegendNoob desktop app for Windows. Sign in to download the app.','Windows için LegendNoob masaüstü uygulamasını indir. İndirme için oturum açman gerekir.');
+  const gate=(dest,copy)=>`<div class="gate" data-gate hidden><p>${copy}</p><a class="primary" href="${account}&amp;next=${dest}">${icon('account')}${login}</a></div>`;
+  const status=`<p class="member-note" data-member-status role="status" aria-live="polite">${t('Checking your session…','Oturum kontrol ediliyor…')}</p>`;
+  const desktop=`<section id="desktop">
+    <div class="desktop-art"><img src="/logo.webp" alt="LegendNoob Studios"></div>
+    <div class="product">
+      <p class="eyebrow">Windows · 1.0.0 · 754 KB</p>
+      <h1>LegendNoob Desktop</h1>
+      <p>${t('Browse both games offline. Open your friends, wishlist and account in a connected window. This download contains the desktop app only.','İki oyunun kataloğuna çevrimdışı göz at. Arkadaşlar, istek listesi ve hesabını çevrimiçi bir pencerede aç. Bu indirme yalnızca masaüstü uygulamasını içerir.')}</p>
+      ${gate('downloads',t('Sign in to download the Windows app.','Uygulamayı indirmek için oturum aç.'))}
+      <button id="download" class="primary" disabled hidden>${icon('download')}${t('Download for Windows','Windows için indir')}</button>
+      ${status}
+      <small>${t('Portable EXE · No installer · Not digitally signed','Taşınabilir EXE · Kurulum gerekmez · Dijital imzası yok')}</small>
+    </div>
+  </section>
+  <div class="heading"><h2>${nav.games}</h2><p>${t('Palm Coast downloads are paused. Deeper Than Us is in development.','Palm Coast indirmelerine ara verdik. Deeper Than Us geliştirme aşamasında.')}</p></div>`;
+  page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
     `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
+  const socialDesc=t('Choose your player name, find friends and manage requests.','Oyuncu adını seç, arkadaşlarını bul ve isteklerini yönet.');
+  const handleInput=(id,label)=>`<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${t('Player name','Oyuncu adı')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" minlength="3" required pattern="[a-zA-Z0-9][a-zA-Z0-9_]{2,23}">`;
+  const social=`<section id="friends-page">
+    <div class="row"><h1>${nav.friends}</h1><button id="refresh" class="secondary" hidden>${t('Refresh','Yenile')}</button></div>
+    ${status}
+    ${gate('friends',socialDesc)}
+    <form class="join" hidden>
+      <h2>${t('Choose a player name','Oyuncu adını seç')}</h2>
+      <p>${t('Other members can find you by this permanent name. You can hide it from search later. Your email and profile picture stay private.','Diğer üyeler seni bu kalıcı adla bulabilir. Daha sonra aramalarda görünmeyi kapatabilirsin. E-postan ve profil resmin gizli kalır.')}</p>
+      <div class="find-row">${handleInput('my-handle',t('Your player name','Oyuncu adın'))}<button class="primary">${t('Save name','Adı kaydet')}</button></div>
+      <small>${t('3–24 characters · a–z, 0–9 and _ · Start with a letter or digit','3–24 karakter · a–z, 0–9 ve _ · Harf veya rakamla başla')}</small>
+    </form>
+    <div id="crew" hidden>
+      <aside class="identity">
+        <p class="eyebrow">${t('Your player name','Oyuncu adın')}</p>
+        <h2 id="my-name"></h2>
+        <button type="button" class="more" id="copy-name">${icon('share')}${t('Copy name','Adı kopyala')}</button>
+        <label><input type="checkbox" id="listed"> ${t('Show me in search','Aramalarda görün')}</label>
+      </aside>
+      <div class="friend-body">
+        <form id="friend-find">
+          <div class="find-row">${handleInput('query',t('Search by player name','Oyuncu adına göre ara'))}<button class="primary">${icon('search')}${t('Search','Ara')}</button></div>
+        </form>
+        <div id="found" aria-live="polite"></div>
+        <div class="segments">${[['friend',nav.friends],['incoming',t('Requests','İstekler')],['sent',t('Sent','Gönderilen')],['blocked',t('Blocked','Engellenen')]].map(([k,name])=>`<button type="button" data-kind="${k}" aria-pressed="${k==='friend'}">${name} <b>0</b></button>`).join('')}</div>
+        <div id="people" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>`;
+  page('friends',nav.friends+' | LegendNoob Studios',socialDesc,social);
   page('wishlist',wish+' | LegendNoob Platform',wish,heading(wish,t('Sign in to sync your wishlist across devices.','İstek listeni diğer cihazlarında da görmek için giriş yap.'))+`
     <p id="wishlist-sync-status" role="status"></p>
     <button id="merge-local-wishlist" class="secondary" hidden>${t('Import this browser’s wishlist','Tarayıcıdaki listeyi içe aktar')}</button>
@@ -192,11 +230,9 @@ for(const lang of ['en','tr']) {
     </section></template>`;
   const back = section=>`<a class="back" href="${url(section)}">${icon('left')}${nav[section]}</a>`;
   for(const g of games){
-    gameImages.push({url:root+url(g.id),images:[g.cover,...(g.pictures||[])]});
-    const media = g===deep?trailer:`<div class="gallery">
-      <img class="poster" src="/${g.cover}" alt="${g.title}">
-      <div class="thumbs">${[g.cover,...g.pictures].map((img,i)=>`<button aria-label="${t('Show image','Görüntüyü göster')} ${i+1}" aria-pressed="${i===0}"><img src="/${img}" alt=""></button>`).join('')}</div>
-    </div>`;
+    gameImages.push({url:root+url(g.id),images:[g.cover]});
+    const media = `<img class="poster art-only" src="/${g.cover}" alt="${g.title}" width="1280" height="720">`;
+
     const specs=g===deep?t('To be announced','Daha sonra duyurulacak'):t('Minimum · GTX 1030 or better, 4 GB RAM, 4 GB VRAM, 2 GB SSD','Minimum · GTX 1030 veya üstü, 4 GB RAM, 4 GB VRAM, 2 GB SSD');
     const otherGame=g===deep?coast:deep;
     page(g.id,g.title+' | LegendNoob Studios',g.about[lang],`${back('games')}
@@ -206,33 +242,20 @@ for(const lang of ['en','tr']) {
           <div>${media}</div>
           <aside><p class="eyebrow">${g.type[lang]}</p><h2>${g.status[lang]}</h2>
           <p>${g.about[lang]}</p>
-          ${g.platforms?'<p>Windows · macOS · Linux · Android · iOS</p>':''}
+          ${g.platforms?'<p>Windows · macOS · Linux</p>':''}
           <button class="primary" data-wl="${g.key}" disabled>${t('Add to wishlist','İstek listesine ekle')}</button>
           <div id="wishlist-sync-status" role="status"></div></aside>
         </div>
         <details><summary>${t('System requirements','Sistem gereksinimleri')}</summary><p>${specs}</p></details>
       </section>${comments}
       <div class="download-list"><a href="${url(otherGame.id)}"><b>${otherGame.title}</b><span>${otherGame.type[lang]}</span>${icon('arrow')}</a></div>`,
-      {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g.type[lang],...(g===deep?{gamePlatform:['Windows','macOS','Linux','Android','iOS'],video:film}:{})}});
+      {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g===deep?t('Survival','Hayatta kalma'):g.type[lang],...(g===deep?{gamePlatform:['Windows','macOS','Linux'],playMode:['https://schema.org/SinglePlayer','https://schema.org/MultiPlayer']}:{})}});
   }
 }
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${sitemap.map(url=>{
-  const f=films.get(url);
-  if(!f) return `  <url><loc>${xml(url)}</loc></url>`;
-  return `  <url>
-    <loc>${xml(url)}</loc>
-    <video:video>
-      <video:thumbnail_loc>${xml(f.thumbnailUrl[0])}</video:thumbnail_loc>
-      <video:title>${xml(f.name)}</video:title>
-      <video:description>${xml(f.description)}</video:description>
-      <video:content_loc>${xml(f.contentUrl)}</video:content_loc>
-      <video:duration>25</video:duration>
-      <video:publication_date>${f.uploadDate}</video:publication_date>
-    </video:video>
-  </url>`;
-}).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map(url=>`  <url><loc>${xml(url)}</loc></url>`).join('\n')}
+
 </urlset>`);
 write('game-images.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

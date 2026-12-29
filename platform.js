@@ -64,31 +64,6 @@
     migrate();
     window.addEventListener('hashchange', migrate);
   }
-  for(const article of document.querySelectorAll('.slide.palm-coast')){
-    const preview = article.querySelector('.preview');
-    const buttons = [...article.querySelectorAll('.peek')];
-    let pinned;
-    function selectImage(button){
-      preview.hidden=!button;
-      if(button)preview.src=button.querySelector('img').src;
-      buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
-    }
-    for(const button of buttons){
-      button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')selectImage(button);});
-      button.addEventListener('pointerleave',()=>selectImage(pinned));
-      button.addEventListener('click',()=>{
-        pinned = pinned===button ? null : button;
-        selectImage(pinned);
-      });
-    }
-  }
-  const thumbs = document.querySelectorAll('.thumbs button');
-  for (const thumb of thumbs) {
-    thumb.addEventListener('click', () => {
-      document.querySelector('.gallery .poster').src = thumb.querySelector('img').src;
-      thumbs.forEach(item => item.setAttribute('aria-pressed', String(item === thumb)));
-    });
-  }
   for (const button of document.querySelectorAll('[data-share]')) {
     button.addEventListener('click', async () => {
       const msg = button.parentElement.querySelector('.toast');
