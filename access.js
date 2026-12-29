@@ -38,7 +38,7 @@
     link.href=currentPath(k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html');
     if(embedded)link.target='_top';
   }
-  const allowed=new Set(['friends','downloads']);
+  const allowed=new Set(['friends','downloads','games']);
   let next=params.get('next');
   if(returned && !next){try{next=sessionStorage.getItem('ln.destination')}catch{}}
   if(!allowed.has(next)) next=null;

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const revision='23';
+const revision='24';
 write('store-version.txt',revision);
 const sitemap = [], catalog=[];
 
@@ -17,9 +17,9 @@ const games = [
    tags:['open','drive','adventure'],
    about:two('Drive down Royal St through Downtown, cruise along Marina Drive at sunset and cross the Beacon Key bridge. Step out of your car to explore the waterfront on foot. Downloads are paused while we rework Palm Coast.','Downtown’da Royal St boyunca sür, gün batımında Marina Drive’ı keşfet ve Beacon Key Köprüsü’nü geç. Arabadan inip sahili yürüyerek gez. Palm Coast yenilenirken indirmelere ara verdik.')},
   {id:'deeper-than-us', key:'dtu', title:'Deeper Than Us: Chapter 1', cover:'dtu.jpeg',
-   type:two('Single-player + Multiplayer','Tek oyunculu + Çok oyunculu'), status:two('In development · 2027','Geliştiriliyor · 2027'),
+   type:two('Survival · Windows','Hayatta kalma · Windows'), status:two('Playable build · 0.6.0','Oynanabilir sürüm · 0.6.0'),
    tags:['survival','single','multiplayer','çok oyunculu','hayatta kalma','atmospheric'], platforms:true,
-   about:two('Explore a city on the edge of collapse. The first chapter of Deeper Than Us is in development for computers, with single-player and multiplayer modes planned for 2027.','Çöküşün eşiğindeki şehri keşfet. Deeper Than Us’ın ilk bölümünü bilgisayar için geliştiriyoruz. 2027’de tek oyunculu ve çok oyunculu modlarla çıkarmayı planlıyoruz.')},
+   about:two('Explore a city on the edge of collapse in the first playable Deeper Than Us build. Install for Windows from the LegendNoob Desktop library.','Deeper Than Us’ın ilk oynanabilir sürümünde çöküşün eşiğindeki şehri keşfet. Windows için LegendNoob Desktop kütüphanesinden yükle.')},
 ];
 const paths = {
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6', compass:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0Zm-6-4-3 6-6 3 3-6Z', download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -114,6 +114,7 @@ for(const lang of ['en','tr']) {
   <script defer src="/profile.js?v=${revision}"></script>
   <script defer src="/chat.js?v=${revision}"></script>
   <script defer src="/members.js?v=${revision}"></script>
+  <script defer src="/release.js?v=${revision}"></script>
 </head>
 <body data-page="${key}" data-store-rev="${revision}">
   ${header(key,section)}
@@ -125,10 +126,13 @@ for(const lang of ['en','tr']) {
 
   const share = `<button class="square" data-share title="${t('Share','Paylaş')}" aria-label="${t('Share','Paylaş')}">${icon('share')}</button><span class="toast" role="status"></span>`;
   const [coast,deep]=games;
+  const newBadge='<span class="new-release">NEW!</span>';
+  const desktopLink=url('downloads')+'#desktop';
+  const gameDownload=`<a class="primary game-release-link" data-dtu-download href="${desktopLink}">${icon('download')}${t('Download','İndir')}</a>`;
   const gameLink=g=>`<a class="primary" href="${url(g.id)}">${t('Game page','Oyunu incele')}${icon('arrow')}</a>`;
   const card = g => `<a class="card ${g.id}" href="${url(g.id)}">
     <div class="art"><img src="/${g.cover}" width="640" height="360" alt=""></div>
-    <div class="summary"><div><h3>${g.title}</h3><span>${g.type[lang]} · ${g.status[lang]}</span></div>${icon('arrow')}</div>
+    <div class="summary"><div><h3>${g.title}${g.id==='deeper-than-us'?newBadge:''}</h3><span>${g.type[lang]} · ${g.status[lang]}</span></div>${icon('arrow')}</div>
   </a>`;
   const grid = `<div class="grid">${games.map(card).join('\n')}</div>`;
   const heading = (title,copy)=>`<div class="heading"><h1>${title}</h1><p>${copy}</p></div>`;
@@ -141,10 +145,10 @@ for(const lang of ['en','tr']) {
       <a class="stage" href="${url(deep.id)}" aria-label="Deeper Than Us"><img src="/dtu.jpeg" alt="" fetchpriority="high"></a>
       <div class="info">
         <p class="eyebrow">${t('Survival · Chapter 1','Hayatta kalma · Bölüm 1')}</p>
-        <h2><a href="${url(deep.id)}">Deeper Than Us</a></h2>
+        <h2><a href="${url(deep.id)}">Deeper Than Us</a>${newBadge}</h2>
         <p>${deep.about[lang]}</p>
         <div class="tags"><span>PC</span><span>${t('Single-player','Tek oyunculu')}</span><span>${t('Multiplayer','Çok oyunculu')}</span></div>
-        <div class="hero-actions"><b>2027</b>${gameLink(deep)}</div>
+        <div class="hero-actions">${gameDownload}${gameLink(deep)}</div>
       </div>
     </article>
   </section>
@@ -176,7 +180,7 @@ for(const lang of ['en','tr']) {
   const desktop=`<section id="desktop">
     <div class="desktop-art"><img src="/logo.webp" alt="LegendNoob Studios"></div>
     <div class="product">
-      <p class="eyebrow">Windows x64 · 2.1 · WebView2</p>
+      <p class="eyebrow">Windows x64 · 2.2 · WebView2</p>
       <h1>LegendNoob Desktop</h1>
       <p>${t('Keep your games, profile and friend chats in one window. Browse the catalog offline. Sign in with a password or email code for social features. Games are distributed separately.','Kataloğu çevrimdışı gez. Profilini yönetmek ve arkadaşlarınla aynı pencerede sohbet etmek için şifrenle veya e-posta koduyla oturum aç. Bu paket yalnızca masaüstü uygulamasını içerir.')}</p>
       ${gate('downloads',t('Sign in to download the Windows app.','Uygulamayı indirmek için oturum aç.'))}
@@ -185,7 +189,7 @@ for(const lang of ['en','tr']) {
       <small>${t('Portable EXE · No installer · Not digitally signed','Taşınabilir EXE · Kurulum gerekmez · Dijital imzası yok')}</small>
     </div>
   </section>
-  <div class="heading"><h2>${nav.games}</h2><p>${t('Palm Coast downloads are paused. Deeper Than Us is in development.','Palm Coast indirmelerine ara verdik. Deeper Than Us geliştirme aşamasında.')}</p></div>`;
+  <div class="heading"><h2>${nav.games}</h2><p>${t('Install Deeper Than Us from the desktop library. Palm Coast downloads are paused.','Deeper Than Us’ı masaüstü kütüphanesinden kur. Palm Coast indirmelerine ara verdik.')}</p></div>`;
   page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
     `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
   const socialDesc=t('Add friends, send messages and plan your games together.','Arkadaş ekle, mesaj gönder ve oyun için buluşma odası oluştur.');
@@ -236,24 +240,35 @@ for(const lang of ['en','tr']) {
     gameImages.push({url:root+url(g.id),images:[g.cover]});
     const media = `<img class="poster art-only" src="/${g.cover}" alt="${g.title}" width="1280" height="720">`;
 
-    const specs=g===deep?t('To be announced','Daha sonra duyurulacak'):t('Minimum · GTX 1030 or better, 4 GB RAM, 4 GB VRAM, 2 GB SSD','Minimum · GTX 1030 veya üstü, 4 GB RAM, 4 GB VRAM, 2 GB SSD');
+    const specs=g===deep?t('Windows x64. Allow at least 1.2 GB of free disk space for installation.','Windows x64. Kurulum için en az 1,2 GB boş disk alanı ayır.'):t('Minimum · GTX 1030 or better, 4 GB RAM, 4 GB VRAM, 2 GB SSD','Minimum · GTX 1030 veya üstü, 4 GB RAM, 4 GB VRAM, 2 GB SSD');
     const otherGame=g===deep?coast:deep;
     page(g.id,g.title+' | LegendNoob Studios',g.about[lang],`${back('games')}
       <section id="v-${g.id}">
-        <div class="row"><h1>${g.title}</h1><div class="actions">${share}</div></div>
+        <div class="row"><h1>${g.title}${g===deep?newBadge:''}</h1><div class="actions">${share}</div></div>
         <div class="detail">
           <div>${media}</div>
           <aside><p class="eyebrow">${g.type[lang]}</p><h2>${g.status[lang]}</h2>
           <p>${g.about[lang]}</p>
-          ${g.platforms?'<p>Windows · macOS · Linux</p>':''}
+          ${g===deep?`${gameDownload}<p>Windows x64 · 454 MiB</p>
+            <p class="download-metric"><strong data-dtu-total>…</strong> ${t('completed downloads','tamamlanan indirme')}</p>
+            <p class="game-license">© 2026 LegendNoob Studios. All rights reserved.</p>`:''}
           <a class="secondary room-link" href="${url('friends')}?game=${g.id}">${t('Invite a friend','Arkadaşını davet et')}</a>
           <button class="primary" data-wl="${g.key}" disabled>${t('Add to wishlist','İstek listesine ekle')}</button>
           <div id="wishlist-sync-status" role="status"></div></aside>
         </div>
         <details><summary>${t('System requirements','Sistem gereksinimleri')}</summary><p>${specs}</p></details>
-      </section>${comments}
+      </section>${comments}${g===deep?`<section class="release-comments" data-release-comments>
+        <h2>${t('Comments','Yorumlar')}</h2><div data-rated-comments></div>
+        <p data-rate-gate><a href="${account}">${t('Sign in to comment','Yorum yazmak için oturum aç')}</a></p>
+        <form data-rating-form hidden>
+          <label for="rating">${t('Your stars','Yıldızın')}</label><br>
+          <select id="rating" required><option value="">—</option><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+          <label for="dtu-comment" class="sr">${t('Your comment','Yorumun')}</label>
+          <textarea id="dtu-comment" maxlength="1000" required></textarea><button class="primary">${t('Post comment','Yorum gönder')}</button>
+        </form><p data-rate-status role="status"></p>
+      </section>`:''}
       <div class="download-list"><a href="${url(otherGame.id)}"><b>${otherGame.title}</b><span>${otherGame.type[lang]}</span>${icon('arrow')}</a></div>`,
-      {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g===deep?t('Survival','Hayatta kalma'):g.type[lang],...(g===deep?{gamePlatform:['Windows','macOS','Linux'],playMode:['https://schema.org/SinglePlayer','https://schema.org/MultiPlayer']}:{})}});
+      {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g===deep?t('Survival','Hayatta kalma'):g.type[lang],...(g===deep?{gamePlatform:['Windows'],playMode:['https://schema.org/SinglePlayer','https://schema.org/MultiPlayer']}:{})}});
   }
 }
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>

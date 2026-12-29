@@ -581,3 +581,18 @@ html:has(.profile-overlay[open]){overflow:hidden;scrollbar-gutter:stable}
 .profile-overlay iframe{display:block;border:none;width:100%;height:100%;background:#142a41}
 .profile-close{position:absolute;top:14px;right:19px;z-index:1;width:35px;height:35px;border-radius:5px;display:grid;place-items:center;font:400 24px/1 system-ui;color:#cae5ff;background:#263e58}
 .profile-close:hover{background:#375876;color:white}
+
+.new-release{display:inline-block;color:#071c26;background:#8ef9bd;font-size:.68rem;font-weight:900;letter-spacing:.08em;vertical-align:middle;padding:4px 8px;border-radius:4px;margin-left:7px}
+.game-license,.download-metric,.library-summary{color:#a9bdd3;font-size:.86rem}
+.game-release-link{margin:10px 0}
+.release-comments{padding:20px 0}
+.release-comments article{padding:12px 0;border-bottom:1px solid #33465c}
+.release-comments article p{white-space:pre-wrap;overflow-wrap:anywhere}
+.release-comments .stars{color:#ffc66b;margin-left:12px}
+.release-comments textarea{width:100%;min-height:90px;color:#eef5ff;background:#101e32;border:1px solid #3e526c;border-radius:5px;padding:10px;font:inherit}
+.release-comments select{color:#ffe1a8;background:#132337;border:1px solid #435b74;border-radius:5px;padding:7px;margin:6px 0 12px}
+.release-comments form p,.library-summary p{margin:6px 0}
+.library-download{background:#192c42;border:1px solid #395674;border-radius:8px;padding:18px;margin-bottom:20px}
+.library-download h2{font-size:1.25rem}
+.library-download progress{width:min(100%,520px);accent-color:#60d3ff}
+.library-download [data-platform-status]{margin:8px 0;color:#c9e4ff;min-height:1.4em}
