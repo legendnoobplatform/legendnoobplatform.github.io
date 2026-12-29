@@ -4,6 +4,84 @@
   const tr = document.documentElement.lang === 'tr';
   const text = (en, turkish) => tr ? turkish : en;
   const page = document.body.dataset.page;
+  const input = document.querySelector('#search');
+  const finder = document.querySelector('.finder');
+  const hits = document.querySelector('#hits');
+  const results = Array.from(hits.querySelectorAll('a'));
+  const normalize = title => title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  function search() {
+    const query = normalize(input.value.trim()).split(/\s+/);
+    let any = false;
+    for(const result of results) {
+      const haystack = normalize(result.textContent+' '+result.dataset.terms);
+      result.hidden = !query.every(word => haystack.includes(word));
+      if(!result.hidden) any = true;
+    }
+    hits.querySelector('p').hidden = any;
+    hits.hidden = false;
+  }
+  input.addEventListener('input', search);
+  input.addEventListener('focus', search);
+  input.addEventListener('click', search);
+  finder.addEventListener('focusout', e => {
+    if (!finder.contains(e.relatedTarget)) hits.hidden = true;
+  });
+  document.addEventListener('pointerdown',e => {
+    if (!finder.contains(e.target)) hits.hidden=true;
+  });
+  document.addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey || e.target.closest('textarea,[contenteditable]')) return;
+    if(e.key==='/' && !e.target.closest('input') && !document.body.dataset.game) {
+      e.preventDefault();
+      input.focus();
+    }
+    if(!finder.contains(e.target)) return;
+    if(e.key==='Escape') {
+      e.preventDefault();
+      input.focus();
+      hits.hidden = true;
+      return;
+    }
+    const visible=results.filter(r=>!r.hidden);
+    if(e.key==='Enter' && e.target===input && !hits.hidden) {
+      e.preventDefault();
+      visible[0]?.click();
+    }
+    if(e.key==='ArrowDown' || e.key==='ArrowUp') {
+      e.preventDefault();
+      hits.hidden=false;
+      const step=e.key==='ArrowDown'?1:-1;
+      const index=visible.indexOf(document.activeElement);
+      (visible[index<0 && step<0?visible.length-1:index+step] || input).focus();
+    }
+  });
+  const tasks = [
+    ['sunset-rush','Sunset Rush',1200],
+    ['orbit-break','Orbit Break',550],
+    ['gem-shift','Gem Shift',1650]
+  ];
+  window.arcadeDaily = () => {
+    const day=Math.floor(Date.now()/86400000);
+    const [id,title,score]=tasks[day % tasks.length];
+    return {id,title,score,day};
+  };
+  const mission = document.getElementById('challenge');
+  function renderDaily() {
+    if(!mission) return;
+    const {id,title,score,day}=window.arcadeDaily();
+    let completed=false;
+    try {completed = Number(localStorage.getItem('ln.challenge'))===day;} catch {}
+    mission.querySelector('h2').textContent = title+' · '+score+text(' points',' puan');
+    mission.querySelector('.hint').textContent = completed
+      ? text('Complete! Come back tomorrow for a new goal.','Tamamlandı! Yarın yeni bir hedef seni bekliyor.')
+      : text('Reach the target in one run before 00:00 UTC.','TSİ 03.00’e kadar tek turda hedef puana ulaş.');
+    mission.querySelector('a').href = '/'+id+(tr?'-tr':'')+'.html';
+    mission.querySelector('img').src = '/'+id+'-small.webp';
+    mission.hidden=false;
+  }
+  renderDaily();
+  window.addEventListener('pageshow',renderDaily);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) renderDaily()});
   if (page === 'home') {
     const oldRoutes = new Set(['palm-coast', 'gold-hunt', 'deeper-than-us', 'games', 'downloads',
       'studio', 'wishlist', 'war-of-legacy', 'broken-time', 'deeper-than-us-chapter-2']);
@@ -85,19 +163,38 @@
     filter();
   }
 
-  for (const label of document.querySelectorAll('[data-best]')) {
+  function refreshScores(){
+    for (const label of document.querySelectorAll('[data-best]')) {
     try {
       const score = Number(localStorage.getItem('ln.best.' + label.dataset.best));
-      if (score > 0) label.textContent = String(score);
+      label.textContent = score > 0 ? String(score) : page === 'arcade' ? '—' : '0';
     } catch {}
+    }
   }
+  refreshScores();
+  window.addEventListener('pageshow', refreshScores);
+  window.addEventListener('storage', () => {refreshScores();renderDaily()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshScores()});
+  function renewDay(){
+    setTimeout(() => {
+      renderDaily();
+      document.dispatchEvent(new Event('daychange'));
+      renewDay();
+    },86400000 - Date.now()%86400000 + 50);
+  }
+  renewDay();
 
   for (const button of document.querySelectorAll('[data-share]')) {
     button.addEventListener('click', async () => {
       const msg = button.parentElement.querySelector('.toast');
-      const url = document.querySelector('link[rel=canonical]').href;
-      const title = document.querySelector('h1').textContent;
+      const link = new URL(button.dataset.link || document.querySelector('link[rel=canonical]').href,location.origin);
+      const title = button.dataset.title || document.querySelector('h1').textContent;
       const score = button.dataset.score;
+      if (score) {
+        link.searchParams.set('beat',score);
+        if(button.dataset.mode === 'classic') link.searchParams.set('mode','classic');
+      }
+      const url = link.href;
       const line = score ? text('I scored ' + score + ' in ' + title + '. Can you beat me?', title + ' oyununda ' + score + ' puan aldım. Beni geçebilir misin?') : title;
       try {
         if (navigator.share) {

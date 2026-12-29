@@ -13,6 +13,7 @@ const arcade = [
     tagline:two('Weave through traffic and chase the sunset along the coast.','Sahil yolunda makas at, gün batımına doğru hızlan.'),
     about:two('Race down a three-lane coastal highway in a red sports car. Collect gold tokens for 100 extra points each. Traffic gets faster as you go, and your third crash ends the run.','Kırmızı spor arabanla üç şeritli sahil yolunda yarış. Her altın jeton sana 100 puan kazandırır. İlerledikçe trafik hızlanır, üçüncü çarpışmada yarış biter.'),
     controls:two('Use ← and → or A and D to change lanes. On a touchscreen, tap the left or right side of the road.','Şerit değiştirmek için ← ve → veya A ve D tuşlarını kullan. Dokunmatik ekranda yolun soluna veya sağına dokun.'),
+    extra:two('Collect five coins in a row for a 200-point bonus. A blue bolt gives you three seconds of turbo and protects you from crashes.','Beş jetonu arka arkaya toplayarak 200 bonus puan kazan. Mavi şimşek üç saniyeliğine turbo ve çarpışma koruması verir.'),
     cue:two('Change lanes with ← → or tap either side.','← → ile şerit değiştir ya da ekranın iki yanına dokun.')
   },
   {
@@ -20,6 +21,7 @@ const arcade = [
     tagline:two('Thread your ship through asteroid fields and collect stardust.','Asteroitlerin arasından süzül, yıldız tozlarını topla.'),
     about:two('Pilot a starfighter through a shifting asteroid belt. Each gap has a golden star worth 100 points. Keep the ship between the boundaries and clear as many gates as you can.','Bir savaş gemisiyle asteroit kuşağını geç. Her aralıktaki altın yıldız 100 puan değerinde. Gemiyi ekranın içinde tut ve olabildiğince çok geçidi aş.'),
     controls:two('Hold Space, the up arrow or the game screen to climb. Release to drift down. Use short bursts to line up with the stars.','Yükselmek için boşluk tuşunu, yukarı oku veya oyun ekranını basılı tut. Alçalmak için bırak. Yıldızları yakalamak için kısa dokunuşlar yap.'),
+    extra:two('Each gate is worth 50 points. Your shield absorbs one miss. Catch three stars in a row to recharge it or earn a bonus if it’s full.','Her geçit 50 puan kazandırır. Kalkanın bir çarpışmayı engeller. Arka arkaya üç yıldız topla, kalkanın yenilensin. Doluysa bonus puan alırsın.'),
     cue:two('Hold Space or touch to rise. Release to fall.','Yükselmek için ekranı ya da boşluk tuşunu basılı tut, alçalmak için bırak.')
   },
   {
@@ -27,6 +29,7 @@ const arcade = [
     tagline:two('Clear clusters of crystals in 20 moves on a new board every day.','Her gün yenilenen tahtada 20 hamlede en büyük kristal gruplarını kır.'),
     about:two('Every player starts with the same daily layout. Clear a group for 10 times the square of its size. Two gems score 40, but six score 360. Make room for bigger clusters as new crystals fall. The board changes at midnight UTC.','Herkes güne aynı tahta ile başlar. Kırdığın kristal sayısının karesinin 10 katı kadar puan alırsın. İki kristal 40, altı kristal 360 puan eder. Yeni kristaller düşerken büyük gruplar oluştur. Tahta her gün TSİ 03.00’te yenilenir.'),
     controls:two('Tap two or more matching gems connected horizontally or vertically. On a keyboard, use the arrow keys and Space. You have 20 moves.','Yatay ya da dikey olarak birbirine değen en az iki aynı kristale dokun. Klavyede ok tuşlarını ve boşluğu kullan. 20 hamlen var.'),
+    extra:two('Use S or the shuffle button once per round for free. Aim for 1,000, 2,000 and 3,000 points to earn three stars.','Tur başına bir kez S tuşuyla veya karıştır düğmesiyle ücretsiz karıştır. 1.000, 2.000 ve 3.000 puanda birer yıldız kazan.'),
     cue:two('Tap matching groups of 2 or more. You have 20 moves.','En az iki aynı kristalden oluşan gruplara dokun. 20 hamlen var.')
   }
 ];
@@ -56,6 +59,8 @@ const games = [
 ];
 const filters = {open:two('Open world','Açık dünya'),drive:two('Driving','Sürüş'),adventure:two('Adventure','Macera'),mining:two('Mining','Madencilik'),survival:two('Survival','Hayatta kalma'),single:two('Single player','Tek oyunculu'),atmospheric:two('Atmospheric','Atmosferik'),upcoming:two('Newly announced','Yeni duyurular')};
 const paths = {
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6', compass:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0Zm-6-4-3 6-6 3 3-6Z', download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  cube:'M12 2 2.8 7v10L12 22l9.2-5V7ZM3 7l9 5 9-5M12 12v10',
   heart:'M20.8 4.7a5.6 5.6 0 0 0-7.9 0L12 5.6l-.9-.9a5.6 5.6 0 0 0-7.9 7.9L12 21l8.8-8.4a5.6 5.6 0 0 0 0-7.9Z',
   account:'M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
   globe:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
@@ -77,18 +82,34 @@ for(const lang of ['en','tr']) {
   const t = (en,tr) => lang === 'tr' ? tr : en;
   const url = key => file(key,lang);
   const other = t('tr','en');
-  const nav = {home:t('Home','Ana sayfa'),arcade:t('Arcade','Mini oyunlar'),games:t('Studio games','Büyük oyunlar'),downloads:t('Downloads','İndir')};
+  const nav = {home:t('Discover','Keşfet'),arcade:t('Browser games','Mini oyunlar'),games:t('Studio games','Büyük oyunlar'),downloads:t('Downloads','İndir')};
   const wish = t('Wishlist','İstek listesi');
   const play = t('Play now','Hemen oyna');
-  const header = (key,section) => `<header><div class="wrap nav">
-    <a class="brand" href="${url('home')}"><img src="/logo.webp" alt="LegendNoob Studios" width="152" height="45"></a>
-    <nav aria-label="${t('Main','Menü')}">${Object.entries(nav).map(([id,title])=>`<a href="${url(id)}"${section===id?' aria-current="page"':''}>${title}</a>`).join('')}</nav>
-    <div class="tools">
-      <a href="${file(key,other)}" lang="${other}" hreflang="${other}" aria-label="${t('Türkçe','English')}" title="${t('Türkçe','English')}">${icon('globe')}${other.toUpperCase()}</a>
-      <a href="${url('wishlist')}" class="wish" aria-label="${wish}" title="${wish}">${icon('heart')}<span id="wlc" hidden>0</span></a>
-      <a class="account" href="/account.html" aria-label="${t('Account','Hesabım')}">${icon('account')}<span>${t('Account','Hesabım')}</span></a>
+
+  const icons={home:'compass',arcade:'gamepad',games:'monitor',downloads:'download'};
+  const featured = [...arcade, {...games[0],tagline:two('Cruise the waterfront from Downtown to Beacon Key.','Downtown’dan Beacon Key’e uzanan sahil yolunu keşfet.')}];
+  const searchLabel=t('Search games','Oyun ara');
+  const header = (key,section) => `<header>
+    <div class="wrap nav">
+      <a class="brand" href="${url('home')}"><img src="/logo.webp" alt="LegendNoob Studios" width="152" height="45"></a>
+      <div class="finder" role="search">
+        ${icon('search')}<input type="search" id="search" aria-label="${searchLabel}" placeholder="${searchLabel}" autocomplete="off" aria-controls="hits">
+        <kbd>/</kbd>
+        <div id="hits" hidden>
+          ${[...arcade,...games].map(g=>`<a href="${url(g.id)}" data-terms="${[g.type.en,g.type.tr,g.cue?'arcade 3d ücretsiz free web':g.tags.map(id=>filters[id][lang]).join(' ')].join(' ')}"><img loading="lazy" src="/${g.cover || g.id+'-small.webp'}" alt=""><span>${g.title}<small>${g.type[lang]}</small></span>${icon(g.cue?'play':'arrow')}</a>`).join('')}
+          <p hidden role="status">${t('No matching games. Try a title or genre.','Eşleşme yok. Oyun adı veya türüyle aramayı dene.')}</p>
+        </div>
+      </div>
+      <div class="tools">
+        <a href="${file(key,other)}" lang="${other}" hreflang="${other}" aria-label="${t('Türkçe','English')}" title="${t('Türkçe','English')}">${icon('globe')}${other.toUpperCase()}</a>
+        <a href="${url('wishlist')}" class="wish" aria-label="${wish}" title="${wish}">${icon('heart')}<span id="wlc" hidden>0</span></a>
+        <a class="account" href="/account.html" aria-label="${t('Account','Hesabım')}">${icon('account')}<span>${t('Account','Hesabım')}</span></a>
+      </div>
     </div>
-  </div></header>`;
+    <div class="subnav"><nav class="wrap" aria-label="${t('Main','Menü')}">${Object.entries(nav).map(([id,title])=>`<a href="${url(id)}"${section===id?' aria-current="page"':''}>${icon(icons[id])}${title}</a>`).join('')}
+      <a class="daily" href="${url('arcade')}#challenge">${icon('trophy')}${t('Daily challenge','Günün görevi')}</a>
+    </nav></div>
+  </header>`;
   const footer = `<footer><div class="wrap"><span>© 2026 LegendNoob Studios</span><a href="${url('studio')}">${t('About the studio','Stüdyo hakkında')}</a><a href="/privacy.html">${t('Privacy policy','Gizlilik politikası')}</a></div></footer>`;
 
   function page(key,title,description,content,{section=key,cover='sunset-rush.webp',schema={},game=''}={}) {
@@ -105,7 +126,7 @@ for(const lang of ['en','tr']) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${title}</title>
   <meta name="description" content="${description}">
-  <meta name="theme-color" content="#0e0f15">
+  <meta name="theme-color" content="#0a1220">
   ${hidden?'<meta name="robots" content="noindex">':'<meta name="robots" content="max-image-preview:large">'}
   <link rel="canonical" href="${canonical}">
   ${altLinks}
@@ -120,11 +141,11 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css">
-  <script defer src="/platform.js"></script>
+  <link rel="stylesheet" href="/platform.css?v=3">
+  <script defer src="/platform.js?v=3"></script>
   <script defer src="/community.bundle.js?v=2"></script>
   <script defer src="/profile.js?v=2"></script>
-  ${game?'<script type="module" src="/arcade.js"></script>':''}
+  ${game?'<script type="module" src="/arcade.js?v=3"></script>':''}
 </head>
 <body data-page="${key}"${game?' data-game="'+game+'"':''}>
   ${header(key,section)}
@@ -139,8 +160,8 @@ for(const lang of ['en','tr']) {
   function card(g) {
     const mini = Boolean(g.cue);
     return `<a class="card ${g.id}" href="${url(g.id)}" ${mini?'':'data-tags="'+g.tags.join(' ')+'"'}>
-      <div class="art">${mini?`<img src="/${g.id}-small.webp" alt="">`:coverImage(g)}</div>
-      <div class="summary"><div><h3>${g.title}</h3><span>${(mini?g.type:g.status)[lang]}</span></div>${mini?`<span class="round">${icon('play')}</span>`:icon('arrow')}</div>
+      <div class="art">${mini?`<img src="/${g.id}-small.webp" alt="">`:coverImage(g)}${mini?`<span class="badge">${icon("cube")}3D</span>`:""}</div>
+      <div class="summary"><div><h3>${g.title}</h3><span>${mini?g.type[lang]+" · "+t("Free","Ücretsiz"):`<i></i>${g.status[lang]}`}</span></div>${mini?`<span class="round">${icon('play')}</span>`:icon('arrow')}</div>
     </a>`;
   }
   const grid = list=>`<div class="grid">${list.map(card).join('\n')}</div>`;
@@ -150,34 +171,44 @@ for(const lang of ['en','tr']) {
   </section>`;
   const hero = `<section class="hero" aria-label="${t('Featured games','Öne çıkan oyunlar')}">
     <h1 class="sr">${t('LegendNoob Platform — Free browser games and studio games','LegendNoob Platform — Ücretsiz tarayıcı oyunları ve büyük oyunlar')}</h1>
-    ${arcade.map((g,i)=>`<article class="slide ${g.id}" ${i?'hidden':''}>
-      <img class="backdrop" src="/${g.id}.webp" ${i?'loading="lazy"':'fetchpriority="high"'} alt="">
+
+    ${featured.map((g,i)=>`<article class="slide ${g.id}" ${i?'hidden':''}>
+      <img class="backdrop" src="/${g.cover ? 'pc2.webp' : g.id+'.webp'}" ${i?'loading="lazy"':'fetchpriority="high"'} alt="">
       <div class="intro">
-        <span class="eyebrow">${icon('bolt')}${t('Featured game','Öne çıkan oyun')}</span>
-        <h2>${g.title.split(' ')[0]} <em>${g.title.split(' ')[1]}</em></h2>
+        <span class="eyebrow">${icon(g.cue?'bolt':'monitor')}${g.cue?t('3D Arcade','3D Mini oyun'):t('Studio spotlight','Stüdyodan')}<i></i>${g.type[lang]}</span>
+        <h2 lang="en">${g.title.split(' ')[0]} <em>${g.title.split(' ')[1]}</em></h2>
         <p>${g.tagline[lang]}</p>
-        <a class="primary" href="${url(g.id)}">${icon('play')}${play}</a>
+        <div class="hero-actions">
+          <a class="primary" href="${url(g.id)}">${g.cue?icon('play')+play:t('View game','Oyunu incele')+icon('arrow')}</a>
+          <button class="square" data-share data-link="${url(g.id)}" data-title="${g.title}" aria-label="${t('Share','Paylaş')} ${g.title}" title="${t('Share','Paylaş')}">${icon('share')}</button><span class="toast" role="status"></span>
+        </div>
       </div>
     </article>`).join('\n')}
     <div class="slider"><button data-shift="-1" aria-label="${t('Previous game','Önceki oyun')}">${icon('left')}</button>
-    ${arcade.map((g,i)=>`<button class="select" aria-pressed="${i===0}" aria-label="${g.title}"></button>`).join('')}
+    ${featured.map((g,i)=>`<button class="select" aria-pressed="${i===0}" aria-label="${g.title}"><img src="/${g.cover?'pc2.webp':g.id+'-small.webp'}" alt=""></button>`).join('')}
     <button data-shift="1" aria-label="${t('Next game','Sonraki oyun')}">${icon('right')}</button></div>
   </section>`;
   const trailer = `<video class="trailer" src="/trailer.mp4" controls playsinline preload="none" poster="/dtu.jpeg" aria-label="Deeper Than Us: Chapter 1"></video>`;
   const countdown = `<span data-countdown></span>`;
   const picks = `<section class="news"><div>${trailer}</div><div><p class="eyebrow">${t('Studio trailer','Oyun fragmanı')}</p><h2>Deeper Than Us: Chapter 1</h2><p>${games[2].about[lang]}</p><a class="more" href="${url(games[2].id)}">${t('Game details','Oyunu incele')}${icon('arrow')}</a></div></section>`;
   const studioGames = t('Studio games','Büyük oyunlar');
-  const browserGames = t('Browser games','Mini oyunlar');
+  const browserGames = t('3D browser games','3D mini oyunlar');
   const homeTitle = t('LegendNoob Platform | Free Browser Games & Studio Games','LegendNoob Platform | Ücretsiz Tarayıcı Oyunları ve Büyük Oyunlar');
-  const homeDesc = t('Play Sunset Rush, Orbit Break and Gem Shift free in your browser. Explore Palm Coast, Gold Hunt and Deeper Than Us from LegendNoob Studios.','Sunset Rush, Orbit Break ve Gem Shift’i tarayıcında ücretsiz oyna. LegendNoob Studios’un Palm Coast, Gold Hunt ve Deeper Than Us oyunlarını keşfet.');
+  const homeDesc = t('Play Sunset Rush, Orbit Break and Gem Shift in 3D, free in your browser. Explore Palm Coast, Gold Hunt and Deeper Than Us from LegendNoob Studios.','Sunset Rush, Orbit Break ve Gem Shift’i tarayıcında ücretsiz 3D oyna. LegendNoob Studios’un Palm Coast, Gold Hunt ve Deeper Than Us oyunlarını keşfet.');
   const milestone = `<section class="launch"><img src="/ghicon.webp" loading="lazy" alt=""><div><h2>Gold Hunt</h2><p>${t('Planned release','Planlanan çıkış')} · ${games[1].status[lang]}</p></div>${countdown}<a class="secondary" href="${url('gold-hunt')}">${t('Game details','Oyunu incele')}${icon('arrow')}</a></section>`;
-  page('home', homeTitle, homeDesc, hero + shelf('gamepad','arcade',browserGames,arcade) + shelf('monitor','games',studioGames,games.slice(0,3)) + milestone + picks, {schema:{alternateName:['LegendNoobPlatform','LegendNoob Studios']}});
+
+  const challenge = `<section class="mission" id="challenge" hidden>
+    <img alt="" class="mission-art"><div><p class="eyebrow">${icon('trophy')}${t('Daily challenge','Günün görevi')}</p>
+    <h2></h2><p class="hint"></p></div>
+    <a class="primary">${icon('play')}${t('Play','Oyna')}</a>
+  </section>`;
+  page('home', homeTitle, homeDesc, hero + shelf('monitor','games',studioGames,games.slice(0,3)) + challenge + shelf('gamepad','arcade',browserGames,arcade) + milestone + picks, {schema:{alternateName:['LegendNoobPlatform','LegendNoob Studios']}});
   function heading(title,copy) {
     return `<div class="heading"><h1>${title}</h1><p>${copy}</p></div>`;
   }
   const arcadeDesc = t('Play for free on your phone or computer. Your personal bests stay in this browser.','Telefonunda veya bilgisayarında ücretsiz oyna. Rekorların bu tarayıcıda saklanır.');
-  page('arcade',t('Free Online Mini Games | LegendNoob Arcade','Ücretsiz Mini Oyunlar Oyna | LegendNoob Arcade'),arcadeDesc,
-    heading(browserGames,arcadeDesc) + grid(arcade) + `<section class="records"><h2>${icon('trophy')}${t('Personal bests','Rekorların')}</h2>${arcade.map(g=>`<a href="${url(g.id)}">${g.title}<strong data-best="${g.id}">—</strong>${icon('arrow')}</a>`).join('')}</section>`);
+  page('arcade',t('Free 3D Browser Games | LegendNoob Arcade','Ücretsiz 3D Mini Oyunlar Oyna | LegendNoob Arcade'),arcadeDesc,
+    heading(browserGames,arcadeDesc) + grid(arcade) + challenge + `<section class="records"><h2>${icon('trophy')}${t('Personal bests','Rekorların')}</h2>${arcade.map(g=>`<a href="${url(g.id)}">${g.title}<strong data-best="${g.id}">—</strong>${icon('arrow')}</a>`).join('')}</section>`);
   const studioDesc = t('Follow upcoming releases, watch trailers and add games to your wishlist.','Yeni oyunları takip et, fragmanları izle ve beğendiklerini istek listene ekle.');
   const filterForm = `<div class="filters">${Object.entries(filters).map(([id,name])=>`<label><input value="${id}" type="checkbox"><span>${name[lang]}</span></label>`).join('')}<button id="clear" hidden>${t('Clear filters','Temizle')}</button></div>
     <p id="matches" role="status"></p>`;
@@ -229,7 +260,7 @@ for(const lang of ['en','tr']) {
   }
   for(const g of arcade) {
     gameImages.push({url:root + url(g.id), images:[g.id + '.webp']});
-    const title = t('Play '+g.title+' Online Free | LegendNoob Arcade',g.title+' Ücretsiz Oyna | LegendNoob Arcade');
+    const title = t('Play '+g.title+' 3D Online Free | LegendNoob Arcade',g.title+' 3D Ücretsiz Oyna | LegendNoob Arcade');
     const best = t('Best','Rekor');
     const sound = t('Sound effects','Ses efektleri');
     const pause = t('Pause','Duraklat');
@@ -247,16 +278,18 @@ for(const lang of ['en','tr']) {
             <button id="expand" aria-label="${expand}" title="${expand}">${icon('expand')}</button>
           </div>
           <div class="screen">
-            <canvas width="800" height="480" tabindex="0" aria-label="${g.title} · ${g.controls[lang]}"></canvas>
+            <canvas id="surface" width="800" height="480" tabindex="0" aria-label="${g.title} · ${g.controls[lang]}"></canvas>
             <div class="overlay ready" style="--cover:url('/${g.id}.webp')">
               <h2 id="result" aria-live="polite">${g.title}</h2>
+              <div class="modes" role="group" aria-label="${t('Graphics','Grafik')}"><button data-render="3d" aria-pressed="true">${icon('cube')}3D</button><button data-render="classic" aria-pressed="false">${t('Classic','Klasik')}</button></div>
               <p id="message">${g.cue[lang]}</p>
               <div class="actions"><button class="primary" id="start">${icon('play')}<span>${t('Start game','Başla')}</span></button>
               <button class="secondary" data-share hidden>${icon('share')}${t('Share score','Skoru paylaş')}</button><span class="toast" role="status"></span></div>
             </div>
           </div>
+          <div class="game-notice" role="status" hidden></div>
         </div>
-        <aside><p class="eyebrow">${g.type[lang]}</p><h2>${t('How to play','Nasıl oynanır?')}</h2><p>${g.controls[lang]}</p><p>${g.about[lang]}</p></aside>
+        <aside><div class="target" hidden>${icon('trophy')}<span></span></div><p class="eyebrow">${g.type[lang]}</p><h2>${t('How to play','Nasıl oynanır?')}</h2><p>${g.controls[lang]}</p><p id="rules">${g.about[lang]}</p><p class="extras">${g.extra[lang]}</p></aside>
       </div>
       ${shelf('gamepad','arcade',t('More browser games','Diğer mini oyunlar'),arcade.filter(otherGame=>otherGame!==g))}`,
       {section:'arcade',game:g.id,cover:g.id+'.webp',schema:{'@type':'VideoGame',name:g.title,genre:g.type[lang],gamePlatform:'Web browser',isAccessibleForFree:true,playMode:'SinglePlayer'}});
@@ -273,3 +306,4 @@ ${gameImages.map(({url,images})=>`  <url>
 ${images.map(name=>`    <image:image><image:loc>${root}/${name}</image:loc></image:image>`).join('\n')}
   </url>`).join('\n')}
 </urlset>`);
+write('sitemap.txt',sitemap.join('\n'));
