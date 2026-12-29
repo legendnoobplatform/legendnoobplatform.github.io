@@ -596,3 +596,7 @@ html:has(.profile-overlay[open]){overflow:hidden;scrollbar-gutter:stable}
 .library-download h2{font-size:1.25rem}
 .library-download progress{width:min(100%,520px);accent-color:#60d3ff}
 .library-download [data-platform-status]{margin:8px 0;color:#c9e4ff;min-height:1.4em}
+
+.download-metric strong{font-variant-numeric:tabular-nums;color:#d9edff}
+.summary .download-metric,.release-list-meta .download-metric{display:block;margin-top:3px;color:#b8cee3;font-size:.81rem}
+.featured-download-count{min-height:1.35rem}

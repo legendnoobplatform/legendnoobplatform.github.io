@@ -7,7 +7,22 @@
   const bridge=window.chrome?.webview;
   const comments=$('[data-release-comments]');
   const account=$('[data-library-account]');
-  const total=$('[data-dtu-total]');
+  const deeperCounts=document.querySelectorAll('[data-dtu-total]');
+  const palmCounts=document.querySelectorAll('[data-palm-total]');
+  function showCount(elements,total){
+    const count=total==null?NaN:Number(total);
+    const label=Number.isSafeInteger(count)&&count>=0?count.toLocaleString(document.documentElement.lang):'—';
+    for(const element of elements)element.textContent=label;
+  }
+  async function updatePalmCount(){
+    if(!palmCounts.length)return;
+    try{
+      const {data,error}=await db.rpc('legend_download_total');
+      showCount(palmCounts,error?null:data);
+    }catch{
+      showCount(palmCounts,null);
+    }
+  }
   const form=$('[data-rating-form]');
   let signed=null,ready=false,view=null,busy=false,current=null,committing=false,saveTime=false,lastSaved=0,lastSession='';
   const gameTitle='Deeper Than Us';
@@ -35,14 +50,18 @@
     new MutationObserver(sync).observe(list,{childList:true,subtree:true});
   }
   async function updateSummary(){
-    if(!total&&!comments)return;
-    const {data,error}=await db.rpc('legend_dtu_summary');
-    if(error){
-      if(total)total.textContent='—';
+    if(!deeperCounts.length&&!comments)return;
+    let data,error;
+    try{
+      ({data,error}=await db.rpc('legend_dtu_summary'));
+    }catch(networkError){
+      error=networkError;
+    }
+    showCount(deeperCounts,error?null:data?.downloads);
+    if(error||!data){
       if(comments)$('[data-rate-status]').textContent=t('Comments unavailable.','Yorumlar yüklenemedi.');
       return;
     }
-    if(total)total.textContent=Number(data.downloads).toLocaleString(document.documentElement.lang);
     if(comments){
       const list=$('[data-rated-comments]');
       const cards=data.comments.map(comment=>{
@@ -61,6 +80,12 @@
   }
   if(comments)mergeOldComments();
   updateSummary();
+  updatePalmCount();
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    updateSummary();
+    updatePalmCount();
+  });
   if(form)form.addEventListener('submit',async event=>{
     event.preventDefault();if(!signed||busy)return;
     const body=$('#dtu-comment').value.trim(), stars=Number($('#rating').value);

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const revision='24';
+const revision='25';
 write('store-version.txt',revision);
 const sitemap = [], catalog=[];
 
@@ -126,13 +126,19 @@ for(const lang of ['en','tr']) {
 
   const share = `<button class="square" data-share title="${t('Share','Paylaş')}" aria-label="${t('Share','Paylaş')}">${icon('share')}</button><span class="toast" role="status"></span>`;
   const [coast,deep]=games;
+  const downloadCount=g=>{
+    const deeper=g===deep;
+    const field=deeper?'data-dtu-total':'data-palm-total';
+    const label=deeper?t('completed downloads','tamamlanan indirme'):t('recorded download requests','kayıtlı indirme isteği');
+    return `<span class="download-metric"><strong ${field}>…</strong> ${label}</span>`;
+  };
   const newBadge='<span class="new-release">NEW!</span>';
   const desktopLink=url('downloads')+'#desktop';
   const gameDownload=`<a class="primary game-release-link" data-dtu-download href="${desktopLink}">${icon('download')}${t('Download','İndir')}</a>`;
   const gameLink=g=>`<a class="primary" href="${url(g.id)}">${t('Game page','Oyunu incele')}${icon('arrow')}</a>`;
   const card = g => `<a class="card ${g.id}" href="${url(g.id)}">
     <div class="art"><img src="/${g.cover}" width="640" height="360" alt=""></div>
-    <div class="summary"><div><h3>${g.title}${g.id==='deeper-than-us'?newBadge:''}</h3><span>${g.type[lang]} · ${g.status[lang]}</span></div>${icon('arrow')}</div>
+    <div class="summary"><div><h3>${g.title}${g.id==='deeper-than-us'?newBadge:''}</h3><span>${g.type[lang]} · ${g.status[lang]}</span>${downloadCount(g)}</div>${icon('arrow')}</div>
   </a>`;
   const grid = `<div class="grid">${games.map(card).join('\n')}</div>`;
   const heading = (title,copy)=>`<div class="heading"><h1>${title}</h1><p>${copy}</p></div>`;
@@ -148,6 +154,7 @@ for(const lang of ['en','tr']) {
         <h2><a href="${url(deep.id)}">Deeper Than Us</a>${newBadge}</h2>
         <p>${deep.about[lang]}</p>
         <div class="tags"><span>PC</span><span>${t('Single-player','Tek oyunculu')}</span><span>${t('Multiplayer','Çok oyunculu')}</span></div>
+        <div class="featured-download-count">${downloadCount(deep)}</div>
         <div class="hero-actions">${gameDownload}${gameLink(deep)}</div>
       </div>
     </article>
@@ -163,6 +170,7 @@ for(const lang of ['en','tr']) {
 
         <p>${coast.about[lang]}</p>
         <div class="tags">${coast.type[lang].split(' · ').map(k=>`<span>${k}</span>`).join('')}</div>
+        <div class="featured-download-count">${downloadCount(coast)}</div>
         <div class="hero-actions"><b>${coast.status[lang]}</b>${gameLink(coast)}</div>
       </div>
     </article>
@@ -191,7 +199,7 @@ for(const lang of ['en','tr']) {
   </section>
   <div class="heading"><h2>${nav.games}</h2><p>${t('Install Deeper Than Us from the desktop library. Palm Coast downloads are paused.','Deeper Than Us’ı masaüstü kütüphanesinden kur. Palm Coast indirmelerine ara verdik.')}</p></div>`;
   page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
-    `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
+    `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span class="release-list-meta">${g.status[lang]}${downloadCount(g)}</span>${icon('arrow')}</a>`).join('')}</div>`);
   const socialDesc=t('Add friends, send messages and plan your games together.','Arkadaş ekle, mesaj gönder ve oyun için buluşma odası oluştur.');
   const handleInput=(id,label)=>`<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${t('Player name','Oyuncu adı')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" minlength="3" required pattern="[a-zA-Z0-9][a-zA-Z0-9_]{2,23}">`;
   const social=`<section id="friends-page">
@@ -250,8 +258,8 @@ for(const lang of ['en','tr']) {
           <aside><p class="eyebrow">${g.type[lang]}</p><h2>${g.status[lang]}</h2>
           <p>${g.about[lang]}</p>
           ${g===deep?`${gameDownload}<p>Windows x64 · 454 MiB</p>
-            <p class="download-metric"><strong data-dtu-total>…</strong> ${t('completed downloads','tamamlanan indirme')}</p>
             <p class="game-license">© 2026 LegendNoob Studios. All rights reserved.</p>`:''}
+          <p>${downloadCount(g)}</p>
           <a class="secondary room-link" href="${url('friends')}?game=${g.id}">${t('Invite a friend','Arkadaşını davet et')}</a>
           <button class="primary" data-wl="${g.key}" disabled>${t('Add to wishlist','İstek listesine ekle')}</button>
           <div id="wishlist-sync-status" role="status"></div></aside>
