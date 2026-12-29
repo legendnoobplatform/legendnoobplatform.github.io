@@ -10,6 +10,7 @@
   if(!client){say(offline,true);return}
   let gen=0,owner,model=null,busy=false,selected='friend',currentSearch='';
   function clear(){
+    window.lnChat?.reset();
     if(badge)badge.hidden=true;
     if(download){download.disabled=true;download.hidden=true}
     if(friends){
@@ -66,6 +67,7 @@
     const item=tag('div','','person');
     item.append(tag('span',name[0].toUpperCase(),'avatar'),tag('strong','@'+name));
     const buttons=tag('div','','person-actions');
+    if(kind==='friend')window.lnChat?.decorate(item,buttons,name);
     const actions={friend:['remove','block'],incoming:['accept','decline','block'],sent:['cancel'],blocked:['unblock'],search:['send','block']};
     for(const a of actions[kind]){
       const btn=tag('button',words[a],['send','accept'].includes(a)?'primary':'secondary');
@@ -82,6 +84,7 @@
     const people=model.people||[];
     const count=people.filter(x=>x.kind==='incoming').length;
     if(badge){badge.textContent=count||'';badge.hidden=!count}
+    window.lnChat?.bind(model.handle,count);
     if(!friends)return;
     join.hidden=Boolean(model.handle);panel.hidden=!model.handle;
     if(!model.handle)return;
@@ -137,13 +140,13 @@
     const turn=gen;
     download.disabled=true;say(t('Downloading…','İndiriliyor…'));
     try{
-      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob.exe');
+      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob-2.0.exe');
       if(error||!data)throw error;
       const digest=await crypto.subtle.digest('SHA-256',await data.arrayBuffer());
       const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-      if(hash!=='d389dd4eca9412b2d6964f6470b87e3d0c24fa02c589e274b9d2f7f7d7ef1eb3')throw new Error('integrity');
+      if(hash!=='1fe7bc18d51ab6265897f1b90e0d6b8aae5a47f0be87a0323d4faaf199772b67')throw new Error('integrity');
       if(turn!==gen||!owner)return;
-      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob.exe';
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob-2.0.exe';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       say(t('File verified. Check your browser downloads.','Dosya doğrulandı. Tarayıcının indirilenlerine bak.'));
     }catch(e){

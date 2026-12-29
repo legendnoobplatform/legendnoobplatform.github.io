@@ -490,7 +490,7 @@ h3{letter-spacing:-.025em}
 #friends-page .row button{font-size:13px;min-height:34px}
 #desktop,.identity,.friend-body,.join,#friends-page .gate{background:linear-gradient(125deg,#203c57,#12243a);border:1px solid #4269946b;border-radius:5px;box-shadow:0 5px 25px #07112245}
 #desktop{margin-top:35px;display:grid;grid-template-columns:42% 1fr;overflow:hidden}
-.desktop-art{display:grid;place-items:center;min-height:300px;background:linear-gradient(150deg,#102337de,#10213399),url('/palm-coast.webp') center/cover}
+.desktop-art{display:grid;place-items:center;min-height:300px;background:repeating-linear-gradient(126deg,#84ceff08 0 1px,transparent 1px 28px),radial-gradient(ellipse at 70% 5%,#29668c,transparent 72%),#0c1828}
 .desktop-art img{width:75%;filter:drop-shadow(0 3px 10px #091725)}
 .product{padding:clamp(24px,3.4vw,48px)}
 .product h1{margin:8px 0 15px}
@@ -528,3 +528,29 @@ h3{letter-spacing:-.025em}
 @media(max-width:780px){#desktop,#crew{grid-template-columns:1fr}.desktop-art{min-height:135px}.desktop-art img{max-width:240px}.identity,.friend-body{padding:18px}.identity h2{margin:6px 0}.identity label{margin-top:14px}.person-actions{margin-left:0}.segments{column-gap:12px}}
 @media(max-width:700px){.slide .info,.deep .info{display:flex;align-items:flex-start;gap:10px;padding:18px}.slide .info .eyebrow{font-size:11px}.slide .info .tags{display:flex}.slide .hero-actions{width:100%}.slide .hero-actions b{display:block}.slide .info>p{font-size:14px}.sections{gap:5px}.sections a{font-size:clamp(10px,2.85vw,12px);letter-spacing:0}.tools a.account span{display:none}.nav{gap:5px}.sections a:last-child{display:flex}.hero+.second-game{margin-top:18px}#desktop,#friends-page{margin-top:20px}}
 @media(max-width:410px){.sections a{font-size:10px}.find-row .primary{padding-inline:12px}.friend-body{padding:14px}.person-actions{width:100%}.segments{display:grid;grid-template-columns:1fr 1fr}.find-row input{padding-inline:9px}}
+
+.availability{display:block;width:100%;padding:10px 12px;margin-top:19px;font:inherit;font-size:14px;border-radius:4px;background:#0e1b2b;border:1px solid #39536b;color:white}
+.presence-note:not(:empty),.chat-feedback:not(:empty){display:block;color:#ffbcaa;padding:8px 12px}
+.presence{font-size:12px;color:#96a8bb;display:inline-flex;align-items:center;gap:6px}
+.presence:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.presence[data-state=online]{color:#65e1b7}
+.presence[data-state=away]{color:#ffbf65}
+body:has(.messenger[open]){overflow:hidden}
+.messenger{width:min(630px,96vw);height:min(680px,93dvh);max-height:95dvh;padding:0;background:#101c2b;border:1px solid #345372;border-radius:9px;color:#ecf5fe;box-shadow:0 30px 100px #010913a6}
+.messenger[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.messenger::backdrop{background:#020713b8}
+.chat-bar,.composer{background:#182b40;display:flex;align-items:center;gap:14px;padding:14px 20px}
+.chat-bar{border-bottom:1px solid #305172}
+.chat-bar strong{overflow-wrap:anywhere}
+.dismiss{background:none;color:#c2dbed;font-size:26px;line-height:1;margin-left:auto;padding:4px 8px}
+.thread{padding:16px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#36506b transparent}
+.older{background:transparent;color:#73c6ff;display:block;margin:0 auto 16px;font-size:13px}
+.messages{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.start-chat{margin:40px auto;color:#92a9be;overflow-wrap:anywhere}
+.bubble{max-width:85%;background:#20364f;padding:11px 14px 7px;border-radius:10px 10px 10px 2px;line-height:1.5;font-size:15px}
+.bubble.mine{background:#165486;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.chat-text{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.bubble time{display:block;margin-top:4px;font-size:11px;color:#bed6eb;text-align:right}
+.composer{border-top:1px solid #305172}
+.draft{display:block;flex:1;min-width:0;padding:12px;background:#101c2b;resize:none;color:white;font:inherit;font-size:14px;border:1px solid #3f5e7b;border-radius:5px}
+@media(max-width:520px){.composer,.chat-bar,.thread{padding:12px}.composer{gap:6px}.composer button{padding:8px}.messenger .presence{font-size:11px}}

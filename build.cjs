@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const sitemap = [];
+const sitemap = [], catalog=[];
 
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const gameImages = [];
@@ -75,11 +75,11 @@ for(const lang of ['en','tr']) {
   </header>`;
   const footer = `<footer><div class="wrap"><span>© 2026 LegendNoob Studios</span><a href="${url('studio')}">${t('About the studio','Stüdyo hakkında')}</a><a href="/privacy.html">${t('Privacy policy','Gizlilik politikası')}</a></div></footer>`;
 
-  function page(key,title,description,content,{section=key,cover='palm-coast.webp',schema={}}={}) {
+  function page(key,title,description,content,{section=key,cover='logo.webp',schema={}}={}) {
     const canonical = root + url(key);
 
     const hidden = ['wishlist','friends'].includes(key);
-    if(!hidden) sitemap.push(canonical);
+    if(!hidden){sitemap.push(canonical);catalog.push({key,canonical})}
     const data = {'@context':'https://schema.org','@type':key==='home'?'WebSite':'WebPage',name:key==='home'?'LegendNoob Platform':title,
       description, url:canonical, inLanguage:lang,image:root+'/'+cover,publisher:{'@type':'Organization',name:'LegendNoob Studios',url:root+url('studio')},...schema};
     const altLinks = ['en','tr','x-default'].map(language=>`<link rel="alternate" hreflang="${language}" href="${root+file(key,language)}">`).join('\n  ');
@@ -106,11 +106,12 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css?v=8">
-  <script defer src="/platform.js?v=8"></script>
-  <script defer src="/community.bundle.js?v=8"></script>
-  <script defer src="/profile.js?v=8"></script>
-  <script defer src="/members.js?v=8"></script>
+  <link rel="stylesheet" href="/platform.css?v=20">
+  <script defer src="/platform.js?v=20"></script>
+  <script defer src="/community.bundle.js?v=20"></script>
+  <script defer src="/profile.js?v=20"></script>
+  <script defer src="/chat.js?v=20"></script>
+  <script defer src="/members.js?v=20"></script>
 </head>
 <body data-page="${key}">
   ${header(key,section)}
@@ -134,9 +135,22 @@ for(const lang of ['en','tr']) {
     <h1 class="sr">LegendNoob Studios · Palm Coast &amp; Deeper Than Us</h1>
     <div class="shelf-line"><h2>${t('Featured game','Öne çıkan oyun')}</h2><span></span>
       <a class="more" href="${url('games')}">${t('All games','Tüm oyunlar')}${icon('arrow')}</a></div>
+    <article class="slide deep">
+      <a class="stage" href="${url(deep.id)}" aria-label="Deeper Than Us"><img src="/dtu.jpeg" alt="" fetchpriority="high"></a>
+      <div class="info">
+        <p class="eyebrow">${t('Survival · Chapter 1','Hayatta kalma · Bölüm 1')}</p>
+        <h2><a href="${url(deep.id)}">Deeper Than Us</a></h2>
+        <p>${deep.about[lang]}</p>
+        <div class="tags"><span>PC</span><span>${t('Single-player','Tek oyunculu')}</span><span>${t('Multiplayer','Çok oyunculu')}</span></div>
+        <div class="hero-actions"><b>2027</b>${gameLink(deep)}</div>
+      </div>
+    </article>
+  </section>
+  <section class="shelf second-game">
+
     <article class="slide palm-coast">
       <a class="stage" href="${url(coast.id)}" aria-label="Palm Coast">
-        <img class="backdrop" src="/palm-coast.webp" alt="" fetchpriority="high">
+        <img class="backdrop" src="/palm-coast.webp" alt="" loading="lazy">
       </a>
       <div class="info"><p class="eyebrow">${t('Coastal open world','Açık dünya')}</p>
         <h2><a href="${url(coast.id)}">Palm Coast</a></h2>
@@ -144,19 +158,6 @@ for(const lang of ['en','tr']) {
         <p>${coast.about[lang]}</p>
         <div class="tags">${coast.type[lang].split(' · ').map(k=>`<span>${k}</span>`).join('')}</div>
         <div class="hero-actions"><b>${coast.status[lang]}</b>${gameLink(coast)}</div>
-      </div>
-    </article>
-  </section>
-  <section class="shelf second-game">
-
-    <article class="slide deep">
-      <a class="stage" href="${url(deep.id)}" aria-label="Deeper Than Us"><img src="/dtu.jpeg" alt="" loading="lazy"></a>
-      <div class="info">
-        <p class="eyebrow">${t('Survival · Chapter 1','Hayatta kalma · Bölüm 1')}</p>
-        <h2><a href="${url(deep.id)}">Deeper Than Us</a></h2>
-        <p>${deep.about[lang]}</p>
-        <div class="tags"><span>PC</span><span>${t('Single-player','Tek oyunculu')}</span><span>${t('Multiplayer','Çok oyunculu')}</span></div>
-        <div class="hero-actions"><b>2027</b>${gameLink(deep)}</div>
       </div>
     </article>
   </section>`;
@@ -173,9 +174,9 @@ for(const lang of ['en','tr']) {
   const desktop=`<section id="desktop">
     <div class="desktop-art"><img src="/logo.webp" alt="LegendNoob Studios"></div>
     <div class="product">
-      <p class="eyebrow">Windows · 1.0.0 · 754 KB</p>
+      <p class="eyebrow">Windows x64 · 2.0 · WebView2</p>
       <h1>LegendNoob Desktop</h1>
-      <p>${t('Browse both games offline. Open your friends, wishlist and account in a connected window. This download contains the desktop app only.','İki oyunun kataloğuna çevrimdışı göz at. Arkadaşlar, istek listesi ve hesabını çevrimiçi bir pencerede aç. Bu indirme yalnızca masaüstü uygulamasını içerir.')}</p>
+      <p>${t('Keep your games, profile and friend chats in one window. Browse the catalog offline. Sign in with a password or email code for social features. Games are distributed separately.','Kataloğu çevrimdışı gez. Profilini yönetmek ve arkadaşlarınla aynı pencerede sohbet etmek için şifrenle veya e-posta koduyla oturum aç. Bu paket yalnızca masaüstü uygulamasını içerir.')}</p>
       ${gate('downloads',t('Sign in to download the Windows app.','Uygulamayı indirmek için oturum aç.'))}
       <button id="download" class="primary" disabled hidden>${icon('download')}${t('Download for Windows','Windows için indir')}</button>
       ${status}
@@ -185,7 +186,7 @@ for(const lang of ['en','tr']) {
   <div class="heading"><h2>${nav.games}</h2><p>${t('Palm Coast downloads are paused. Deeper Than Us is in development.','Palm Coast indirmelerine ara verdik. Deeper Than Us geliştirme aşamasında.')}</p></div>`;
   page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
     `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
-  const socialDesc=t('Choose your player name, find friends and manage requests.','Oyuncu adını seç, arkadaşlarını bul ve isteklerini yönet.');
+  const socialDesc=t('Choose a player name, add friends and chat.','Oyuncu adını seç, arkadaş ekle ve sohbet et.');
   const handleInput=(id,label)=>`<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${t('Player name','Oyuncu adı')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" minlength="3" required pattern="[a-zA-Z0-9][a-zA-Z0-9_]{2,23}">`;
   const social=`<section id="friends-page">
     <div class="row"><h1>${nav.friends}</h1><button id="refresh" class="secondary" hidden>${t('Refresh','Yenile')}</button></div>
@@ -265,3 +266,15 @@ ${images.map(name=>`    <image:image><image:loc>${root}/${name}</image:loc></ima
   </url>`).join('\n')}
 </urlset>`);
 write('sitemap.txt',sitemap.join('\n'));
+
+write('catalog.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${catalog.map(({key,canonical})=>{
+  const g=games.find(g=>g.id===key);
+  return `  <url>
+    <loc>${xml(canonical)}</loc>
+${['tr','en','x-default'].map(lang=>`    <xhtml:link rel="alternate" hreflang="${lang}" href="${xml(root+file(key,lang))}"/>`).join('\n')}${g?`
+    <image:image><image:loc>${root}/${g.cover}</image:loc></image:image>`:''}
+  </url>`;
+}).join('\n')}
+</urlset>`);

@@ -1,4 +1,4 @@
-.signin{background:linear-gradient(100deg,#081320e8,#122439a6),linear-gradient(0deg,#0c1c2e 0%,transparent 80%),url(/palm-coast.webp) 50% 46%/cover fixed}
+.signin{background:radial-gradient(ellipse at 26% -15%,#244564,transparent 65%),linear-gradient(125deg,#0d1a2a,#101f31) fixed}
 .signin .nav{height:74px;flex-wrap:nowrap;gap:24px;padding-block:0}
 .signin header,.signin footer{background:#0c1929eb}
 .signin .brand{margin-right:auto}

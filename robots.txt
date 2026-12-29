@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://legendnoobplatform.github.io/sitemap.xml
-Sitemap: https://legendnoobplatform.github.io/game-images.xml
+Sitemap: https://legendnoobplatform.github.io/catalog.xml
