@@ -1,63 +1,61 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
-  <title>Account · LegendNoob Platform</title>
-  <link rel="stylesheet" href="community.css">
-  <script src="community.bundle.js" defer></script>
-  <script src="profile.js" defer></script>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Account | LegendNoob Studios</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/platform.css?v=6">
+  <link rel="stylesheet" href="/access.css?v=6">
+  <script defer src="/community.bundle.js?v=6"></script>
+  <script defer src="/access.js?v=6"></script>
+  <script defer src="/profile.js?v=6"></script>
 </head>
-<body class="account-page">
-  <main data-account>
-    <a href="./">LegendNoob Platform</a>
-    <h1>Your account</h1>
-    <p role="status" aria-live="polite"></p>
-    <form data-access method="post">
-      <fieldset disabled>
-        <legend>Sign in or create an account</legend>
-        <div data-email-access>
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required>
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <div class="account-actions">
-          <button value="signin">Sign in</button>
-          <button value="signup">Create account</button>
-          <button type="button" data-reset>Reset password</button>
-        </div>
-        </div>
-        <button type="button" data-google>Continue with Google</button>
-      </fieldset>
+<body class="signin">
+<header><div class="wrap nav"><a class="brand" data-path="home" href="/"><img src="/logo.webp" width="174" height="52" alt="LegendNoob Studios"></a>
+<a class="more" data-path="games" href="/games.html" data-tr="Oyunlar">Games</a>
+<a id="lang" class="more" href="/account.html?lang=tr">TR</a></div></header>
+<main data-account>
+  <h1 data-tr="Hesabım">Your account</h1>
+  <p id="note" role="status" aria-live="polite" data-tr="Oturum kontrol ediliyor…">Checking session…</p>
+  <noscript>Enable JavaScript to sign in. Oturum açmak için JavaScript’i etkinleştir.</noscript>
+  <button id="retry" type="button" class="secondary" hidden data-tr="Yeniden dene">Retry</button>
+  <form data-access method="post" hidden>
+    <fieldset disabled>
+      <button type="button" class="google" data-google data-tr="Google ile devam et">Continue with Google</button>
+      <div class="split" data-tr="veya e-posta ile">or with email</div>
+      <label for="email" data-tr="E-posta adresi">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password" data-tr="Şifre">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <small id="hint" hidden data-tr="Şifren en az 12 karakter olmalı.">Use 12 or more characters.</small>
+      <button class="primary" type="submit" id="submit" data-tr="Oturum aç">Sign in</button>
+      <div class="alt"><button type="button" data-reset data-tr="Şifremi unuttum">Forgot password?</button>
+      <button type="button" id="mode" data-tr="Hesap oluştur">Create account</button></div>
+    </fieldset>
+  </form>
+  <section data-recovery hidden>
+    <h2 data-tr="Şifreni yenile">Reset password</h2>
+    <form method="post"><label for="new-password" data-tr="Yeni şifre (en az 12 karakter)">New password (at least 12 characters)</label>
+    <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+    <button class="primary" data-tr="Yeni şifreyi kaydet">Save new password</button></form>
+  </section>
+  <section data-signed-in hidden>
+    <img id="profile-picture" alt="Avatar" width="76" height="76" hidden>
+    <form id="profile-settings" method="post">
+      <label for="profile-name" data-tr="Görünen ad">Display name</label>
+      <input id="profile-name" name="displayName" required minlength="2" maxlength="32" autocomplete="nickname">
+      <label for="avatar-file" data-tr="Profil resmi (PNG, JPEG veya WebP)">Profile picture (PNG, JPEG or WebP)</label>
+      <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <label><input name="removeAvatar" type="checkbox"> <span data-tr="Mevcut resmi kaldır">Remove current picture</span></label>
+      <button class="primary" type="submit" disabled data-tr="Profili kaydet">Save profile</button>
     </form>
-    <section data-recovery hidden>
-      <h2>Choose a new password</h2>
-      <form method="post">
-        <label for="new-password">New password (at least 12 characters)</label>
-        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
-        <button>Save new password</button>
-      </form>
-    </section>
-    <section data-signed-in hidden>
-      <h2>Your profile</h2>
-      <img id="profile-picture" alt="Your profile picture" width="96" height="96" hidden>
-      <form id="profile-settings" method="post">
-        <label for="profile-name">Display name</label>
-        <input id="profile-name" name="displayName" required minlength="2" maxlength="32" autocomplete="nickname">
-        <label for="avatar-file">Profile picture (PNG, JPEG or WebP)</label>
-        <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
-        <label><input name="removeAvatar" type="checkbox"> Remove the current picture</label>
-        <button type="submit">Save profile</button>
-      </form>
-      <p id="profile-status" role="status"></p>
-      <a href="./wishlist.html">Your wishlist</a>
-      <a href="./games.html">Browse games</a>
-      <a href="./arcade.html">Play browser games</a>
-      <button type="button" data-signout>Sign out</button>
-    </section>
-    <p><a href="privacy.html">Privacy Policy</a></p>
-  </main>
-</body>
-</html>
+    <p id="profile-status" role="status"></p>
+    <div class="alt"><a data-path="wishlist" href="/wishlist.html" data-tr="İstek listem">Wishlist</a>
+    <button type="button" data-signout data-tr="Oturumu kapat">Sign out</button></div>
+  </section>
+</main>
+<footer><div class="wrap"><span>© 2026 LegendNoob Studios</span><a href="/privacy.html" data-tr="Gizlilik politikası">Privacy policy</a></div></footer>
+</body></html>

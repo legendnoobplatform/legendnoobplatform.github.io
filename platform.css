@@ -86,7 +86,6 @@ nav a[aria-current]:after{content:'';position:absolute;height:3px;border-radius:
 .card .art{border-radius:0;aspect-ratio:2.03}
 .card .summary{padding:16px 18px;flex:1}
 .summary i{display:inline-block;width:7px;height:7px;background:#94aec8;margin-right:7px;border-radius:50%;vertical-align:2px}
-.gold-hunt .summary i{background:#ffda68}
 .palm-coast .summary i{background:#70d1ff}
 .deeper-than-us .summary i{background:#b697fc}
 .summary .arrow{color:var(--ice)}
@@ -100,9 +99,6 @@ nav a[aria-current]:after{content:'';position:absolute;height:3px;border-radius:
 #challenge{scroll-margin:30px}
 .art{position:relative;aspect-ratio:1.9;background:var(--panel);border-radius:var(--radius);overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;position:absolute;transition:transform .32s ease}
-.sunset-rush .art img{object-position:83% 50%}
-.gold-hunt .art,.poster-box.gold-hunt{background:radial-gradient(ellipse at 50% 0%,#643a16 0,#2b190d 55%,#120f0e)}
-.gold-hunt .art img,.gold-hunt .poster{padding:6%;object-fit:contain;mix-blend-mode:screen}
 .launch img{mix-blend-mode:screen}
 .card:hover .art img{transform:scale(1.05)}
 .summary{justify-content:space-between;padding:15px 3px 0;gap:8px}
@@ -144,7 +140,6 @@ details,summary{font-weight:650}
 .community-panel [data-comments]{margin-bottom:12px}
 .community-panel p{color:#d3d7df}
 .community-panel article{margin-bottom:10px}
-#v-gold-hunt [data-countdown]{display:block;margin-bottom:14px}
 #wlist .secondary{margin-top:12px;font-size:14px}
 .records a,.download-list a{display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
 .records a:hover,.download-list a:hover,.records strong{color:var(--accent)}
@@ -294,8 +289,6 @@ h3{letter-spacing:-.025em}
 .shelf-line button:hover{background:#76cdff4f}
 .shelf-line button svg{height:16px}
 .slide{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(330px,1fr);box-shadow:0 5px 24px #060f1d7a;background:linear-gradient(130deg,#243d59,#101e30 96%);border-radius:5px;overflow:hidden;--pop:#ffda50}
-.slide.orbit-break{--pop:#82eaff}
-.slide.gem-shift{--pop:#59ffb6}
 .stage{position:relative;overflow:hidden;display:block;min-height:100%;isolation:isolate;background:#0d1825}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% center}
 .stage .preview{z-index:2;object-position:center;object-fit:contain}
@@ -456,3 +449,25 @@ h3{letter-spacing:-.025em}
   .station .hud span{margin-inline:4px}
   .station .hud button{width:31px}
 }
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card .art img{height:100%;width:100%;object-fit:cover}
+.second-game{margin-top:30px}
+.film-frame{align-self:center;width:100%;background:#091322}
+.deep .info{justify-content:center;gap:17px;padding-block:32px}
+.deep .info p{min-height:0}
+.deep .hero-actions{margin-top:10px}
+.deep .info .eyebrow{font-size:12px;color:var(--ice)}
+.stage .preview{object-fit:cover}
+.tools a.account.logged-in{box-shadow:inset 0 -2px #69dbc4;color:#cff6ef}
+.tools a.account.logged-in:before{content:'';width:7px;height:7px;border-radius:50%;background:#69dbc4}
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr}
+  .deep .info{display:flex;align-items:flex-start;padding:18px 15px;gap:10px}
+  .deep .hero-actions{width:100%;margin-top:2px}
+  .deep .hero-actions b{display:block}
+  .slide .info .filmstrip{display:grid}
+  .subnav nav a{font-size:clamp(11px,3.4vw,13px)}
+  .tools a.account.logged-in:before{display:none}
+}
+@media(max-width:350px){.subnav nav a{padding:0 3px}.hero-actions a{padding-inline:7px}}

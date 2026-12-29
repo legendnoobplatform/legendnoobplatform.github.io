@@ -3,6 +3,16 @@
 (() => {
   const client = window.legendCommunityClient;
   if (!client) return;
+  const tr=document.documentElement.lang==='tr';
+  const say=(en,turkish)=>tr?turkish:en;
+  const accountLink=document.querySelector('.tools a.account');
+  if(accountLink) watchUser(id=>{
+    const label=id?say('My profile','Profilim'):say('Sign in','Oturum aç');
+    accountLink.classList.toggle('logged-in',Boolean(id));
+    accountLink.querySelector('span').textContent=label;
+    accountLink.title=label;
+    accountLink.setAttribute('aria-label',label);
+  });
   const form = document.getElementById('profile-settings');
   if (form) startProfile(form);
   const list = document.getElementById('wlist');
@@ -20,17 +30,17 @@
 
   async function avatarData(file) {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5_000_000) {
-      throw new Error('Choose a PNG, JPEG or WebP image under 5 MB.');
+      throw new Error(say('Choose a PNG, JPEG or WebP image under 5 MB.','5 MB altı PNG, JPEG veya WebP dosyası seç.'));
     }
     const bitmap = await createImageBitmap(file);
     try {
-      if (bitmap.width > 6000 || bitmap.height > 6000) throw new Error('Choose an image under 6000 pixels on each side.');
+      if (bitmap.width > 6000 || bitmap.height > 6000) throw new Error(say('Choose an image under 6000 pixels on each side.','Görselin eni ve boyu 6000 pikseli geçemez.'));
       const size = Math.min(bitmap.width, bitmap.height);
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 192;
       canvas.getContext('2d').drawImage(bitmap, (bitmap.width-size)/2, (bitmap.height-size)/2, size, size, 0, 0, 192, 192);
       const image = canvas.toDataURL('image/webp', .84);
-      if (!image.startsWith('data:image/webp;base64,') || image.length > 100_000) throw new Error('This image could not be compressed. Choose another picture.');
+      if (!image.startsWith('data:image/webp;base64,') || image.length > 100_000) throw new Error(say('This image could not be compressed. Choose another picture.','Bu görsel sıkıştırılamadı. Başka bir görsel seç.'));
       return image;
     } finally {
       bitmap.close();
@@ -62,7 +72,7 @@
       const { data, error } = await client.from('legend_profiles').select('display_name, avatar').eq('user_id', id).maybeSingle();
       if (user !== id) return;
       if (error) {
-        status.textContent = 'Could not load your profile. Reload to retry.';
+        status.textContent = say('Could not load your profile. Reload to retry.','Profil yüklenemedi. Sayfayı yenileyerek tekrar dene.');
         return;
       }
       name.value = data?.display_name || '';
@@ -76,16 +86,16 @@
       button.disabled = true;
       try {
         const displayName = name.value.trim();
-        if (displayName.length < 2) throw new Error('Enter at least two characters for your display name.');
+        if (displayName.length < 2) throw new Error(say('Enter at least two characters for your display name.','Görünen adın en az iki karakter olmalı.'));
         const nextAvatar = file.files[0] ? await avatarData(file.files[0]) : form.elements.removeAvatar.checked ? null : avatar;
         if (owner !== user) return;
         const { error } = await client.from('legend_profiles').upsert({ user_id: owner, display_name: displayName, avatar: nextAvatar });
         if (owner !== user) return;
-        if (error) throw new Error('Could not save your profile. Try again.');
+        if (error) throw new Error(say('Could not save your profile. Try again.','Profil kaydedilemedi. Yeniden dene.'));
         showAvatar(nextAvatar);
         file.value = '';
         form.elements.removeAvatar.checked = false;
-        status.textContent = 'Profile saved.';
+        status.textContent = say('Profile saved.','Profil kaydedildi.');
       } catch (error) {
         if (owner === user) status.textContent = error.message;
       } finally {
@@ -96,7 +106,7 @@
 
   function startWishlist(list) {
     const rows = [...document.querySelectorAll('[data-wr]')];
-    const games = new Set(['palm-coast', 'chapter-two', 'war-of-legacy', 'broken-time', 'dtu', 'gh']);
+    const games = new Set(['palm-coast','dtu']);
     const localize = (english, turkish) => document.documentElement.lang === 'tr' ? turkish : english;
     const buttons = [...document.querySelectorAll('[data-wl]')];
     const empty = document.getElementById('wempty');
@@ -129,6 +139,8 @@
       badge.textContent = String(items.size);
       badge.hidden = !items.size;
       if (!list) return;
+      const hint = document.querySelector('.heading p');
+      if(hint) hint.hidden = Boolean(user);
       empty.hidden = waiting || loadFailed || items.size > 0;
       importButton.hidden = !user || [...guest].every(key => owned.has(key));
       importButton.disabled = waiting || loadFailed || pending.size > 0;
