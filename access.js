@@ -30,6 +30,9 @@
   const submit=el('#submit'),mode=el('#mode'),pass=el('#password'),signout=el('[data-signout]');
   const google=el('[data-google]'),auth=window.legendCommunityClient?.auth;
   const callback='https://legendnoobplatform.github.io/account.html';
+  const verify=el('#verify'),otp=el('#otp'),request=el('#request-code'),resend=el('#resend');
+  const pwForm=el('#set-password'),pwResult=el('#password-result');
+  let pending=null,lockedUntil=0,verifyingRecovery=false;
   let signed=false,recovering=false,busy=false,signup=false,initialized=false;
   const message=(text='',error=false)=>{note.textContent=text;note.toggleAttribute('data-error',error)};
   const problem=t('Unable to connect. Please try again.','Bağlantı kurulamadı. Yeniden dene.');
@@ -39,12 +42,19 @@
   const wait=setTimeout(()=>{if(!initialized)fail()},14000);
   function render(){
     fields.disabled=!initialized||busy||signed;
-    access.hidden=!initialized||signed;
+    access.hidden=!initialized||signed||Boolean(pending);
+    verify.hidden=!initialized||signed||!pending;
+    verify.querySelectorAll('button,input').forEach(b=>b.disabled=busy);
+    pwForm.querySelectorAll('button,input').forEach(b=>b.disabled=busy||!signed);
+    request.hidden=el('#code-help').hidden=signup;
+    if(google)google.hidden=signup;
+    if(el('.split'))el('.split').hidden=signup;
+    clock();
     signedIn.hidden=!signed||recovering;
     recovery.hidden=!signed||!recovering;
     signout.disabled=busy;
     recovery.querySelector('button').disabled=busy;
-    el('h1').textContent=signed?t('Your account','Hesabım'):signup?t('Create account','Hesap oluştur'):t('Sign in','Oturum aç');
+    el('h1').textContent=signed?t('Your account','Hesabım'):pending?t('Verify your email','E-postanı doğrula'):signup?t('Create account','Hesap oluştur'):t('Sign in','Oturum aç');
     submit.textContent=signup?t('Create account','Hesap oluştur'):t('Sign in','Oturum aç');
     mode.textContent=signup?t('Back to sign in','Oturum aç'):t('Create account','Hesap oluştur');
     reset.hidden=signup;
@@ -55,13 +65,23 @@
   function handleError(err){
     const messages={
       invalid_credentials:t('Incorrect email or password.','E-posta veya şifre yanlış.'),
-      email_not_confirmed:t('Open the confirmation link in your email first.','Önce e-postandaki doğrulama bağlantısını aç.'),
+      email_not_confirmed:t('Confirm the account with the latest email code.','Hesabını son gelen e-posta koduyla doğrula.'),
+      otp_disabled:t('Use your registered email or create an account first.','Kayıtlı e-posta adresini kullan. Yeniysen önce Hesap oluştur’u seç.'),
+      signup_disabled:t('Registration is unavailable. Try your existing account.','Kayıt şu an kapalı. Mevcut hesabınla giriş yap.'),
+      otp_expired:t('Code expired or incorrect. Use the latest code.','Kod hatalı veya süresi doldu. Son gönderilen kodu kullan.'),
+      validation_failed:t('Check the address and enter all eight digits.','Adresi kontrol et ve kodun sekiz hanesini de gir.'),
+      reauthentication_needed:t('Sign out, sign in again and retry.','Oturumu kapatıp yeniden giriş yaptıktan sonra tekrar dene.'),
+      over_request_rate_limit:t('Too many requests. Please wait and retry.','Çok fazla istek. Biraz bekle ve yeniden dene.'),
+      email_address_not_authorized:t('The mail provider rejected this address. Try another sign-in method.','Gönderici bu adrese e-posta gönderemedi. Diğer giriş seçeneklerini kullan.'),
       weak_password:t('Choose a stronger password with at least 12 characters.','En az 12 karakterli daha güçlü bir şifre seç.'),
       user_already_exists:t('Try signing in or resetting your password.','Oturum açmayı veya şifreni yenilemeyi dene.'),
       over_email_send_rate_limit:t('Wait a few minutes before requesting another email.','Yeni bir e-posta istemeden önce birkaç dakika bekle.'),
       email_address_invalid:t('Enter a valid email address.','Geçerli bir e-posta adresi yaz.'),
       same_password:t('Choose a different password.','Farklı bir şifre seç.')
     };
+    if(err?.code==='unexpected_failure'&&/mail/i.test(err?.message||''))return message(t('Email service failed. Use your password or sign in with Google on the website.','E-posta servisi isteği tamamlayamadı. Şifreni kullan veya siteden Google ile giriş yap.'),true);
+    if(err?.status>=500)return message(t('The service failed to respond. Your action was not confirmed. Retry later.','Servisten onay alınamadı. Biraz sonra tekrar dene.'),true);
+    if(err?.status===422&&!messages[err?.code])return message(t('Check your email address. Use an existing account for code sign-in or create an account.','E-posta adresini kontrol et. Giriş kodu için kayıtlı adresini kullan veya hesap oluştur.'),true);
     message(messages[err?.code] || (err?.status===429?t('Too many attempts. Please try again later.','Çok fazla deneme yapıldı. Biraz sonra tekrar dene.'):problem),true);
   }
   auth.onAuthStateChange((event,session)=>{
@@ -70,7 +90,14 @@
     el('#retry').hidden=true;
     initialized=true;
     signed=Boolean(session?.user);
-    if(event==='PASSWORD_RECOVERY') recovering=true;
+    if(event==='PASSWORD_RECOVERY'||(signed&&verifyingRecovery)) recovering=true;
+    el('#account-email').textContent=session?.user?.email||'';
+    if(signed&&(first||event==='SIGNED_IN')&&location.hash==='#password-settings')el('#password-settings').open=true;
+    if(signed){pending=null;verify.reset();access.reset();signup=false}
+    if(event==='SIGNED_OUT'){
+      pending=null;verify.reset();pwForm.reset();recovery.querySelector('form').reset();
+      el('#password-settings').open=false;pwResult.textContent='';lockedUntil=0;
+    }
     if(!signed){recovering=false;if(event==='SIGNED_OUT'){signup=false;access.reset()}}
     if(first||event==='SIGNED_OUT'||event==='SIGNED_IN'){
       if(!signed&&returned&&first) message(t('Sign-in link expired or cancelled. Try again in the same browser.','Giriş iptal edildi veya bağlantı geçersiz. Aynı tarayıcıda yeniden dene.'),true);
@@ -87,30 +114,87 @@
     if(busy||!initialized)return;
     busy=true;render();message(t('Please wait…','Biraz bekle…'));
     try{await action()}catch(e){handleError(e)}
-    finally{busy=false;render()}
+    finally{busy=false;render();if(pending&&!signed)otp.focus()}
   }
+
+  function clock(){
+    if(!pending)return;
+    const seconds=Math.max(0,Math.ceil((lockedUntil-Date.now())/1000));
+    resend.disabled=busy||seconds>0;
+    resend.textContent=t('Resend code','Tekrar gönder')+(seconds?' ('+seconds+' s)':'');
+  }
+  setInterval(clock,1000);
+  function ask(email,type,submitted=true){
+    pending={email,type};
+    el('#destination').textContent=email;
+    lockedUntil=submitted?Date.now()+60000:0;
+    verify.reset();pass.value='';
+    message(submitted?t('Request accepted. Check your email for the code.','İstek kabul edildi. Kod için e-postanı kontrol et.'):t('Confirm your email with the latest code or request another.','Son doğrulama kodunu gir veya yeni bir kod iste.'));
+  }
+  async function issue(email,type){
+    const {error}=type==='recovery'?await auth.resetPasswordForEmail(email,{redirectTo:callback})
+      :type==='signup'?await auth.resend({type:'signup',email,options:{emailRedirectTo:callback}})
+      :await auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:callback}});
+    if(error){
+      if(error.status===429&&pending)lockedUntil=Date.now()+60000;
+      throw error;
+    }
+    ask(email,type);
+  }
+  function start(type){
+    const field=el('#email');
+    if(!field.reportValidity())return;
+    run(()=>issue(field.value.trim(),type));
+  }
+  request.onclick=()=>start('email');
+  reset.onclick=()=>start('recovery');
+  resend.onclick=()=>{if(pending&&Date.now()>=lockedUntil)run(()=>issue(pending.email,pending.type))};
+  el('#change').onclick=()=>{if(busy)return;el('#email').value=pending.email;pending=null;verify.reset();render();message();el('#email').focus()};
+  verify.onsubmit=e=>{
+    e.preventDefault();
+    if(busy||signed||!pending)return;
+    const token=otp.value.replace(/[\s-]/g,'');
+    if(!/^\d{8}$/.test(token)){message(t('Enter the 8-digit code.','8 haneli kodu gir.'),true);otp.focus();return}
+    const {email,type}=pending;
+    run(async()=>{
+      verifyingRecovery=type==='recovery';
+      try{
+        const {data,error}=await auth.verifyOtp({email,type:type==='signup'?'email':type,token});
+        if(error)throw error;
+        if(!data?.session)throw Error();
+        pending=null;verify.reset();message();
+      }finally{verifyingRecovery=false}
+    });
+  };
   mode.onclick=()=>{signup=!signup;message();pass.value='';render();el('#email').focus()};
   access.addEventListener('submit',event=>{
     event.preventDefault();
-    if(signed)return;
-    const email=el('#email').value.trim();
-    const password=pass.value;
+    if(signed||pending)return;
+    const email=el('#email').value.trim(),password=pass.value;
     run(async()=>{
       const {data,error}=signup
         ?await auth.signUp({email,password,options:{emailRedirectTo:callback}})
         :await auth.signInWithPassword({email,password});
+      if(error?.code==='email_not_confirmed'){ask(email,'signup',false);return}
       if(error)throw error;
-      access.reset();signup=false;
-      message(data?.session?t('Signed in.','Oturum açıldı.'):t('Check your inbox for a confirmation link. Open it in this browser.','Doğrulama bağlantısı için gelen kutuna bak. Bağlantıyı bu tarayıcıda aç.'));
+      if(data?.session){access.reset();message(t('Signed in.','Oturum açıldı.'));return}
+      signup=false;pass.value='';
+      if(data?.user?.identities?.length===0){
+        message(t('If you already have an account, sign in or reset your password.','Zaten hesabın varsa oturum aç veya şifreni sıfırla. Google ile kaydolduysan web profilinden şifre belirle.'),true);
+        return;
+      }
+      ask(email,'signup');
     });
   });
-  reset.onclick=()=>{
-    const field=el('#email');
-    if(!field.reportValidity())return;
+  pwForm.onsubmit=event=>{
+    event.preventDefault();if(!signed||busy)return;
+    const value=el('#pass-one').value;
+    pwResult.textContent='';
+    if(value!==el('#pass-two').value){pwResult.textContent=t('The passwords do not match.','Şifreler eşleşmiyor.');return}
     run(async()=>{
-      const {error}=await auth.resetPasswordForEmail(field.value.trim(),{redirectTo:callback});
-      if(error)throw error;
-      message(t('If this address has an account, open the reset email in this browser.','Bu adres kayıtlıysa gönderilen şifre sıfırlama bağlantısını bu tarayıcıda aç.'));
+      const {error}=await auth.updateUser({password:value});
+      if(error){handleError(error);pwResult.textContent=note.textContent;message();return}
+      pwForm.reset();message();pwResult.textContent=t('Password saved. Use the same email and password on desktop.','Şifre kaydedildi. Uygulamada aynı e-posta ve şifreyle giriş yapabilirsin.');
     });
   };
   recovery.querySelector('form').addEventListener('submit',event=>{
@@ -128,7 +212,7 @@
     if(error)throw error;
     message(t('Signed out on this device.','Bu cihazdaki oturum kapatıldı.'));
   });
-  google.onclick=()=>run(async()=>{
+  if(google)google.onclick=()=>run(async()=>{
     const {data,error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:callback,skipBrowserRedirect:true}});
     if(error)throw error;
     const target=new URL(data.url);

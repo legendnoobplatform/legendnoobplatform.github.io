@@ -106,12 +106,12 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css?v=20">
-  <script defer src="/platform.js?v=20"></script>
-  <script defer src="/community.bundle.js?v=20"></script>
-  <script defer src="/profile.js?v=20"></script>
-  <script defer src="/chat.js?v=20"></script>
-  <script defer src="/members.js?v=20"></script>
+  <link rel="stylesheet" href="/platform.css?v=21">
+  <script defer src="/platform.js?v=21"></script>
+  <script defer src="/community.bundle.js?v=21"></script>
+  <script defer src="/profile.js?v=21"></script>
+  <script defer src="/chat.js?v=21"></script>
+  <script defer src="/members.js?v=21"></script>
 </head>
 <body data-page="${key}">
   ${header(key,section)}
@@ -174,7 +174,7 @@ for(const lang of ['en','tr']) {
   const desktop=`<section id="desktop">
     <div class="desktop-art"><img src="/logo.webp" alt="LegendNoob Studios"></div>
     <div class="product">
-      <p class="eyebrow">Windows x64 · 2.0 · WebView2</p>
+      <p class="eyebrow">Windows x64 · 2.1 · WebView2</p>
       <h1>LegendNoob Desktop</h1>
       <p>${t('Keep your games, profile and friend chats in one window. Browse the catalog offline. Sign in with a password or email code for social features. Games are distributed separately.','Kataloğu çevrimdışı gez. Profilini yönetmek ve arkadaşlarınla aynı pencerede sohbet etmek için şifrenle veya e-posta koduyla oturum aç. Bu paket yalnızca masaüstü uygulamasını içerir.')}</p>
       ${gate('downloads',t('Sign in to download the Windows app.','Uygulamayı indirmek için oturum aç.'))}
@@ -186,7 +186,7 @@ for(const lang of ['en','tr']) {
   <div class="heading"><h2>${nav.games}</h2><p>${t('Palm Coast downloads are paused. Deeper Than Us is in development.','Palm Coast indirmelerine ara verdik. Deeper Than Us geliştirme aşamasında.')}</p></div>`;
   page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
     `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span>${g.status[lang]}</span>${icon('arrow')}</a>`).join('')}</div>`);
-  const socialDesc=t('Choose a player name, add friends and chat.','Oyuncu adını seç, arkadaş ekle ve sohbet et.');
+  const socialDesc=t('Add friends, send messages and plan your games together.','Arkadaş ekle, mesaj gönder ve oyun için buluşma odası oluştur.');
   const handleInput=(id,label)=>`<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${t('Player name','Oyuncu adı')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" minlength="3" required pattern="[a-zA-Z0-9][a-zA-Z0-9_]{2,23}">`;
   const social=`<section id="friends-page">
     <div class="row"><h1>${nav.friends}</h1><button id="refresh" class="secondary" hidden>${t('Refresh','Yenile')}</button></div>
@@ -244,6 +244,7 @@ for(const lang of ['en','tr']) {
           <aside><p class="eyebrow">${g.type[lang]}</p><h2>${g.status[lang]}</h2>
           <p>${g.about[lang]}</p>
           ${g.platforms?'<p>Windows · macOS · Linux</p>':''}
+          <a class="secondary room-link" href="${url('friends')}?game=${g.id}">${t('Invite a friend','Arkadaşını davet et')}</a>
           <button class="primary" data-wl="${g.key}" disabled>${t('Add to wishlist','İstek listesine ekle')}</button>
           <div id="wishlist-sync-status" role="status"></div></aside>
         </div>

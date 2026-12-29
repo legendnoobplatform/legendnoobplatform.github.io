@@ -554,3 +554,23 @@ body:has(.messenger[open]){overflow:hidden}
 .composer{border-top:1px solid #305172}
 .draft{display:block;flex:1;min-width:0;padding:12px;background:#101c2b;resize:none;color:white;font:inherit;font-size:14px;border:1px solid #3f5e7b;border-radius:5px}
 @media(max-width:520px){.composer,.chat-bar,.thread{padding:12px}.composer{gap:6px}.composer button{padding:8px}.messenger .presence{font-size:11px}}
+
+.party-alert:not(:empty){background:#402b2b;border:1px solid #a96253;color:#ffdfd3;padding:9px;margin-bottom:14px;font-size:13px}
+.party-room{display:grid;grid-template-columns:minmax(96px,25%) 1fr;align-items:center;gap:14px;margin-bottom:14px;background:#0e1d30;border:1px solid #365775;border-radius:7px;padding:12px}
+.party-room img,.invite-game img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.party-content{display:grid;gap:4px;overflow-wrap:anywhere;min-width:0;font-size:15px}
+.party-content small{font-size:12px;color:#a9c6df}
+.party-content b+small{color:#71dcbb}
+.party-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.party-buttons button,.invite-picker button.secondary{padding:8px 11px;min-height:31px;font-size:13px;margin-top:4px}
+.invite-picker{width:min(490px,96vw);max-height:94dvh;overflow:auto;background:#142438;border:1px solid #355777;color:#f3f7ff;padding:22px;border-radius:8px;box-shadow:0 20px 65px #060b14aa}
+.invite-picker::backdrop{background:#030b17bd}
+.invite-picker h2{font-size:21px;overflow-wrap:anywhere;letter-spacing:-.02em}
+.invite-picker p{font-size:14px;color:#bfcee0;margin:12px 0 20px}
+.invite-picker p:empty{display:none}
+.invite-game{width:100%;display:grid;grid-template-columns:29% 1fr auto;align-items:center;text-align:left;gap:14px;margin-bottom:12px;padding:9px 12px 9px 9px;background:#1d3550;color:#f3f8ff;border-radius:5px;font-size:15px}
+.invite-game span{font-size:13px;color:#8fddff}
+.invite-game:hover{background:#274c6b}
+.person-actions .chat-open{min-width:84px}
+.room-link{display:inline-flex;gap:7px;align-items:center;font-size:14px}
+@media(max-width:520px){.party-room{grid-template-columns:1fr}.party-room img{max-width:135px}.invite-game{font-size:13px;gap:7px}.party-buttons button{font-size:12px}}

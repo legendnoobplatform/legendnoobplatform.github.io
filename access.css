@@ -25,3 +25,17 @@
 .signin footer{margin-top:auto}
 .signin footer .wrap{padding-block:18px}
 @media(max-width:410px){.signin .nav{gap:13px}.signin .alt{font-size:13px}}
+
+#request-code{width:100%;justify-content:center;min-height:41px;padding:10px 14px;font-size:14px;color:#9cdcff;background:#1e3a55}
+#request-code:hover{background:#274d70}
+#code-help,#verify small,#password-settings small{font-size:12px;line-height:1.5;color:#aac3d9}
+#code-help{margin-bottom:6px}
+#destination,#account-email{overflow-wrap:anywhere;color:#c0e5ff;font-size:14px}
+#verify #otp{font-size:25px;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+.signin .alt button{color:#8edbff}
+#verify button:disabled{opacity:.55}
+#password-settings{margin:0 0 20px;border:1px solid #385575;border-radius:6px;background:#102032;padding:12px 15px}
+#password-settings summary{cursor:pointer;color:#94daff;font-size:15px;font-weight:640}
+#password-settings p{margin-top:12px}
+#password-settings form{margin-top:10px}
+.signin .alt button:disabled{cursor:default}

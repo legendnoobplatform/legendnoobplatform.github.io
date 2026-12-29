@@ -7,11 +7,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
   <title>Account | LegendNoob Studios</title>
   <link rel="icon" href="/icon.png">
-  <link rel="stylesheet" href="/platform.css?v=20">
-  <link rel="stylesheet" href="/access.css?v=20">
-  <script defer src="/community.bundle.js?v=20"></script>
-  <script defer src="/access.js?v=20"></script>
-  <script defer src="/profile.js?v=20"></script>
+  <link rel="stylesheet" href="/platform.css?v=21">
+  <link rel="stylesheet" href="/access.css?v=21">
+  <script defer src="/community.bundle.js?v=21"></script>
+  <script defer src="/access.js?v=21"></script>
+  <script defer src="/profile.js?v=21"></script>
 </head>
 <body class="signin">
 <header><div class="wrap nav"><a class="brand" data-path="home" href="/"><img src="/logo.webp" width="174" height="52" alt="LegendNoob Studios"></a>
@@ -28,6 +28,8 @@
       <div class="split" data-tr="veya e-posta ile">or with email</div>
       <label for="email" data-tr="E-posta adresi">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required>
+      <button type="button" class="secondary" id="request-code" data-tr="E-posta ile giriş kodu iste">Request email code</button>
+      <small id="code-help" data-tr="Kayıtlı adresini kullan. Google ile kaydolduysan web profilinden uygulama için şifre de belirleyebilirsin.">Use your registered address. Google users can also set a password in their web profile.</small>
       <label for="password" data-tr="Şifre">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
       <small id="hint" hidden data-tr="Şifren en az 12 karakter olmalı.">Use 12 or more characters.</small>
@@ -36,6 +38,15 @@
       <button type="button" id="mode" data-tr="Hesap oluştur">Create account</button></div>
     </fieldset>
   </form>
+  <form id="verify" method="post" hidden>
+    <p id="destination"></p>
+    <label for="otp" data-tr="8 haneli kod">8-digit code</label>
+    <input id="otp" required inputmode="numeric" maxlength="16" autocomplete="one-time-code" placeholder="0000 0000">
+    <button class="primary" data-tr="Kodu doğrula">Verify code</button>
+    <div class="alt"><button id="resend" type="button" data-tr="Tekrar gönder">Resend code</button>
+    <button id="change" type="button" data-tr="Geri dön">Go back</button></div>
+    <small data-tr="En son gelen kodu kullan. Spam klasörünü kontrol et. Kod gelmediyse süre dolunca yeniden iste.">Use the newest code. Check spam. If needed, request another code after the timer ends.</small>
+  </form>
   <section data-recovery hidden>
     <h2 data-tr="Şifreni yenile">Reset password</h2>
     <form method="post"><label for="new-password" data-tr="Yeni şifre (en az 12 karakter)">New password (at least 12 characters)</label>
@@ -43,6 +54,19 @@
     <button class="primary" data-tr="Yeni şifreyi kaydet">Save new password</button></form>
   </section>
   <section data-signed-in hidden>
+    <details id="password-settings">
+      <summary data-tr="Giriş ve masaüstü şifresi">Sign-in and desktop password</summary>
+      <p id="account-email"></p>
+      <small data-tr="Google ile giriş yaptıysan buradan hesabına şifre ekleyebilirsin. Aynı e-posta ve şifreyi uygulamada da kullan.">If you signed in with Google, add a password here and use it with the same email in the app.</small>
+      <form id="set-password" method="post">
+        <label for="pass-one" data-tr="Yeni şifre · en az 12 karakter">New password · at least 12 characters</label>
+        <input id="pass-one" required type="password" minlength="12" autocomplete="new-password">
+        <label for="pass-two" data-tr="Şifreyi tekrarla">Repeat password</label>
+        <input id="pass-two" required type="password" minlength="12" autocomplete="new-password">
+        <button class="primary" data-tr="Şifreyi kaydet">Save password</button>
+      </form>
+      <p id="password-result" role="status"></p>
+    </details>
     <img id="profile-picture" alt="Avatar" width="76" height="76" hidden>
     <form id="profile-settings" method="post">
       <label for="profile-name" data-tr="Görünen ad">Display name</label>

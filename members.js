@@ -8,7 +8,7 @@
   const say=(msg='',error=false)=>{if(!note)return;note.textContent=msg;note.toggleAttribute('data-error',error)};
   const offline=t('Connection failed. Please try again.','Bağlantı kurulamadı. Yeniden dene.');
   if(!client){say(offline,true);return}
-  let gen=0,owner,model=null,busy=false,selected='friend',currentSearch='';
+  let gen=0,revision=0,owner,model=null,busy=false,selected='friend',currentSearch='';
   function clear(){
     window.lnChat?.reset();
     if(badge)badge.hidden=true;
@@ -32,7 +32,7 @@
     setTimeout(()=>{if(owner===id&&gen===version)sync('list','',!friends)},0);
   });
   async function call(action,target=''){
-    const {data,error}=await client.rpc('legend_friends',{p_action:action,p_target:target});
+    const {data,error}=await client.rpc('legend_friends',{p_action:action,p_target:target}).abortSignal(AbortSignal.timeout(15000));
     if(error)throw error;return data;
   }
   const words={
@@ -103,11 +103,11 @@
   }
   async function sync(action,target='',silent=false){
     if(!owner||busy)return;
-    const turn=gen;
-    if(silent)busy=true;else {lock(true);say(t('Loading…','Yükleniyor…'))}
+    const turn=gen,serial=++revision;
+    if(!silent){lock(true);say(t('Loading…','Yükleniyor…'))}
     try{
       const result=await call(action,target);
-      if(turn!==gen)return;
+      if(turn!==gen||revision!==serial)return;
       if(action==='search'){
         currentSearch=target;
         const rows=result.map(name=>row(name,'search'));
@@ -123,30 +123,30 @@
       if(!silent)say(done[action]||'');
     }catch(e){
       if(turn===gen&&!silent){say(errors[e?.message]||offline,true);if(model)paint()}
-    }finally{if(turn===gen)lock(false)}
+    }finally{if(!silent&&turn===gen)lock(false)}
   }
   if(friends){
     join.addEventListener('submit',e=>{e.preventDefault();sync('join',$('#my-handle').value.trim().toLowerCase())});
-    $('#friend-find').addEventListener('submit',e=>{e.preventDefault();sync('search',$('#query').value.trim().toLowerCase())});
-    $('#query').addEventListener('input',()=>{if(currentSearch)$('#found').replaceChildren()});
+    $('#friend-find').addEventListener('submit',e=>{e.preventDefault();sync('search',$('#query').value.trim().replace(/^@/,'').toLowerCase())});
+    $('#query').addEventListener('input',()=>{$('#query').value=$('#query').value.trim().replace(/^@/,'');if(currentSearch)$('#found').replaceChildren()});
     $('#listed').addEventListener('change',e=>sync(e.target.checked?'show':'hide'));
     $('#copy-name').onclick=async()=>{const name=model.handle;try{await navigator.clipboard.writeText(name);say(t('Name copied.','Oyuncu adı kopyalandı.'))}catch{say(name)}};
     refresh.onclick=()=>sync('list');
     document.querySelectorAll('[data-kind]').forEach(btn=>btn.onclick=()=>{selected=btn.dataset.kind;paint()});
-    setInterval(()=>{if(!document.hidden&&owner&&model&&!busy)sync('list','',true)},45000);
+    setInterval(()=>{if(!document.hidden&&owner&&!busy)sync('list','',true)},12000);
   }
   if(download)download.onclick=async()=>{
     if(!owner||download.disabled)return;
     const turn=gen;
     download.disabled=true;say(t('Downloading…','İndiriliyor…'));
     try{
-      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob-2.0.exe');
+      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob-2.1.exe');
       if(error||!data)throw error;
       const digest=await crypto.subtle.digest('SHA-256',await data.arrayBuffer());
       const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-      if(hash!=='1fe7bc18d51ab6265897f1b90e0d6b8aae5a47f0be87a0323d4faaf199772b67')throw new Error('integrity');
+      if(hash!=='8854e432bc1220a6944570202489e4da4f5c93c486e6dcb3ef88c360f2070f5e')throw new Error('integrity');
       if(turn!==gen||!owner)return;
-      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob-2.0.exe';
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob-2.1.exe';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       say(t('File verified. Check your browser downloads.','Dosya doğrulandı. Tarayıcının indirilenlerine bak.'));
     }catch(e){
