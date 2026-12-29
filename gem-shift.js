@@ -462,7 +462,8 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
     if(star){ burst(cx,cy,1,true); drawMedals(); }
     const extra=star ? t('STAR EARNED','YILDIZ KAZANDIN') : streak>1 ?
       t(streak+' IN A ROW',streak+' KEZ ÜST ÜSTE') : count>=5?t('BRILLIANT!','HARİKA!'):'';
-    announce('+'+gain,extra,screenX(cx),screenY(cy)-8,extra?.83:.62,star?'#ffdd65':gems[kind][8]);
+    const highlight = '#' + gems[kind][8].toString(16).padStart(6,'0');
+    announce('+'+gain,extra,screenX(cx),screenY(cy)-8,extra?.83:.62,star?'#ffdd65':highlight);
     // Pack each column bottom-up. Drawing the replacements bottom-first
     // preserves the exact refill order of the original daily puzzle.
     animations=[];
