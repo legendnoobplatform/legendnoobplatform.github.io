@@ -4,17 +4,21 @@
 
 **[Play in English](https://legendnoobplatform.github.io/arcade.html) · [Türkçe oyna](https://legendnoobplatform.github.io/arcade-tr.html)**
 
-Race the sunset, thread an asteroid belt or take on the daily crystal board. All three games are free in your browser. Play with touch or keyboard and send a friend your score link at the end of a round.
+Drive three timed routes, fly four combat missions and beat twelve crystal puzzles. Your browser remembers your unlocked stages and best race times. Choose a second mode for endless play or a daily board, or switch to Classic. All three games are free in your browser. Play with touch or keyboard and send a friend your score link at the end of a round.
 
 | Game | First challenge | Oyna |
 | --- | --- | --- |
-| [Sunset Rush](https://legendnoobplatform.github.io/sunset-rush.html) | Change lanes with **← →**. Collect five coins in a row and grab a blue bolt for a turbo boost. | [Sahil yolunda yarış](https://legendnoobplatform.github.io/sunset-rush-tr.html) |
-| [Orbit Break](https://legendnoobplatform.github.io/orbit-break.html) | Hold **Space** to climb. Collect three stars in a row to charge your shield. | [Asteroitleri aş](https://legendnoobplatform.github.io/orbit-break-tr.html) |
-| [Gem Shift](https://legendnoobplatform.github.io/gem-shift.html) | Match connected gems in 20 moves. Spend your free shuffle wisely. | [Günün bulmacasını çöz](https://legendnoobplatform.github.io/gem-shift-tr.html) |
+| [Sunset Rush](https://legendnoobplatform.github.io/sunset-rush.html) | Steer with **A/D**, use **W** for gas and **S** to brake. Chase the gold medal on each course. | [Sahil yolunda yarış](https://legendnoobplatform.github.io/sunset-rush-tr.html) |
+| [Orbit Break](https://legendnoobplatform.github.io/orbit-break.html) | Steer with **WASD** and hold **Space** to fire. Disable the flagship’s turrets and reactor. | [Asteroitleri aş](https://legendnoobplatform.github.io/orbit-break-tr.html) |
+| [Gem Shift](https://legendnoobplatform.github.io/gem-shift.html) | Match groups to break the ice. From level four, make a lightning gem by clearing five or more. | [Günün bulmacasını çöz](https://legendnoobplatform.github.io/gem-shift-tr.html) |
+
+## 19 bölüm seni bekliyor
+
+Sahil yollarında altın madalyayı kovala, uzayda düşman gemisinin reaktörünü vur ve buz tutmuş kristalleri patlat. [Kütüphanende](https://legendnoobplatform.github.io/arcade-tr.html#library) kaldığın bölümü görebilirsin.
 
 ## Günün görevini tamamla
 
-Her gün Türkiye saatiyle 03.00’te yeni bir hedef seni bekliyor. [Günün görevini aç](https://legendnoobplatform.github.io/arcade-tr.html#challenge), tek turda hedefi geç ve oyun bittiğinde **Skoru paylaş** seçeneğiyle arkadaşlarına meydan oku. Kayıt veya kurulum gerekmiyor.
+Her gün Türkiye saatiyle 03.00’te yeni bir hedef seni bekliyor. [Günün görevini aç](https://legendnoobplatform.github.io/arcade-tr.html#challenge), tek turda hedefi geç ve oyun bittiğinde **Sonucu paylaş** seçeneğiyle arkadaşlarına meydan oku. Kayıt veya kurulum gerekmiyor.
 
 [Explore the studio games](https://legendnoobplatform.github.io/games.html) · [Büyük oyunları keşfet](https://legendnoobplatform.github.io/games-tr.html) · [Release notes](https://github.com/legendnoobplatform/legendnoobplatform.github.io/releases)
 

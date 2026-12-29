@@ -75,7 +75,7 @@
     mission.querySelector('.hint').textContent = completed
       ? text('Complete! Come back tomorrow for a new goal.','Tamamlandı! Yarın yeni bir hedef seni bekliyor.')
       : text('Reach the target in one run before 00:00 UTC.','TSİ 03.00’e kadar tek turda hedef puana ulaş.');
-    mission.querySelector('a').href = '/'+id+(tr?'-tr':'')+'.html';
+    mission.querySelector('a').href = '/'+id+(tr?'-tr':'')+'.html?mode=endless';
     mission.querySelector('img').src = '/'+id+'-small.webp';
     mission.hidden=false;
   }
@@ -115,6 +115,69 @@
       if (Math.abs(dx) > Math.max(54, Math.abs(dy))) selectSlide(current + Math.sign(dx));
     });
   }
+
+
+  for(const article of document.querySelectorAll('.slide')){
+    const preview = article.querySelector('.preview');
+    const buttons = [...article.querySelectorAll('.peek')];
+    let pinned;
+    function selectImage(button){
+      preview.hidden=!button;
+      if(button)preview.src=button.querySelector('img').src;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+    }
+    for(const button of buttons){
+      button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')selectImage(button);});
+      button.addEventListener('pointerleave',()=>selectImage(pinned));
+      button.addEventListener('click',()=>{
+        pinned = pinned===button ? null : button;
+        selectImage(pinned);
+      });
+    }
+  }
+  const groups = [...document.querySelectorAll('[data-group]')];
+  const entries = [...document.querySelectorAll('[data-item]')];
+  const items = [...document.querySelectorAll('.inspect')];
+  function highlight(index){
+    entries.forEach((a,i)=>a.classList.toggle('chosen',i===index));
+    items.forEach((a,i)=>a.hidden=i!==index);
+  }
+  groups.forEach((button,i)=>{
+    button.addEventListener('click',()=>{
+      groups.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      entries.forEach((link,n)=>link.hidden=Math.floor(n/3)!==i);
+      highlight(i*3);
+    });
+  });
+  entries.forEach((link,i)=>{
+    link.addEventListener('pointerenter',()=>highlight(i));
+    link.addEventListener('focus',()=>highlight(i));
+  });
+  highlight(0);
+  const viewer=document.querySelector('.viewer');
+  if(viewer){
+    for(const button of document.querySelectorAll('.gallery-shots .peek')){
+      button.addEventListener('click',()=>{
+        viewer.querySelector('img').src=button.querySelector('img').src;
+        viewer.showModal();
+      });
+    }
+    viewer.addEventListener('click',()=>viewer.close());
+  }
+  function refreshLibrary(){
+    for(const row of document.querySelectorAll('[data-save]')){
+      let progress=0;
+      try {progress=Number(localStorage.getItem('ln.tour.'+row.dataset.save))||0;} catch {}
+      const total=Number(row.dataset.total);
+      const done=Math.max(0,Math.min(total,Math.floor(progress)));
+      row.querySelector('progress').value=done;
+      row.querySelector('.completion span').textContent=done+' / '+total+text(' stages complete',' bölüm tamamlandı');
+      row.querySelector('.more').firstChild.textContent=done ? done===total ? text('Replay','Tekrar oyna') : text('Continue','Devam et') : text('Play now','Hemen oyna');
+    }
+  }
+  refreshLibrary();
+  window.addEventListener('storage',refreshLibrary);
+  window.addEventListener('pageshow',refreshLibrary);
 
   const countdown = document.querySelector('[data-countdown]');
   if (countdown) {
@@ -195,13 +258,14 @@
         if(button.dataset.mode === 'classic') link.searchParams.set('mode','classic');
       }
       const url = link.href;
-      const line = score ? text('I scored ' + score + ' in ' + title + '. Can you beat me?', title + ' oyununda ' + score + ' puan aldım. Beni geçebilir misin?') : title;
+      const stage=button.dataset.stage;
+      const line = stage ? text('I cleared '+stage+' in '+title+'! Can you finish the campaign?',title+' oyununda '+stage+' bölümünü geçtim! Tüm bölümleri bitirebilir misin?') : score ? text('I scored ' + score + ' in ' + title + '. Can you beat me?', title + ' oyununda ' + score + ' puan aldım. Beni geçebilir misin?') : title;
       try {
         if (navigator.share) {
           await navigator.share({title, text: line, url});
           return;
         }
-        await navigator.clipboard.writeText(score ? line + ' ' + url : url);
+        await navigator.clipboard.writeText(score || stage ? line + ' ' + url : url);
         msg.textContent = text('Copied!', 'Kopyalandı!');
         setTimeout(() => { msg.textContent = ''; }, 2400);
       } catch (err) {

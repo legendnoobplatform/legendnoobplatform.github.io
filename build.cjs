@@ -17,7 +17,7 @@ const arcade = [
     cue:two('Change lanes with ← → or tap either side.','← → ile şerit değiştir ya da ekranın iki yanına dokun.')
   },
   {
-    id:'orbit-break', title:'Orbit Break', type:two('Space survival','Uzayda hayatta kalma'),
+    id:'orbit-break', title:'Orbit Break', type:two('Space combat','Uzay savaşı'),
     tagline:two('Thread your ship through asteroid fields and collect stardust.','Asteroitlerin arasından süzül, yıldız tozlarını topla.'),
     about:two('Pilot a starfighter through a shifting asteroid belt. Each gap has a golden star worth 100 points. Keep the ship between the boundaries and clear as many gates as you can.','Bir savaş gemisiyle asteroit kuşağını geç. Her aralıktaki altın yıldız 100 puan değerinde. Gemiyi ekranın içinde tut ve olabildiğince çok geçidi aş.'),
     controls:two('Hold Space, the up arrow or the game screen to climb. Release to drift down. Use short bursts to line up with the stars.','Yükselmek için boşluk tuşunu, yukarı oku veya oyun ekranını basılı tut. Alçalmak için bırak. Yıldızları yakalamak için kısa dokunuşlar yap.'),
@@ -25,7 +25,7 @@ const arcade = [
     cue:two('Hold Space or touch to rise. Release to fall.','Yükselmek için ekranı ya da boşluk tuşunu basılı tut, alçalmak için bırak.')
   },
   {
-    id:'gem-shift', title:'Gem Shift', type:two('Daily puzzle','Günlük bulmaca'),
+    id:'gem-shift', title:'Gem Shift', type:two('Puzzle','Bulmaca'),
     tagline:two('Clear clusters of crystals in 20 moves on a new board every day.','Her gün yenilenen tahtada 20 hamlede en büyük kristal gruplarını kır.'),
     about:two('Every player starts with the same daily layout. Clear a group for 10 times the square of its size. Two gems score 40, but six score 360. Make room for bigger clusters as new crystals fall. The board changes at midnight UTC.','Herkes güne aynı tahta ile başlar. Kırdığın kristal sayısının karesinin 10 katı kadar puan alırsın. İki kristal 40, altı kristal 360 puan eder. Yeni kristaller düşerken büyük gruplar oluştur. Tahta her gün TSİ 03.00’te yenilenir.'),
     controls:two('Tap two or more matching gems connected horizontally or vertically. On a keyboard, use the arrow keys and Space. You have 20 moves.','Yatay ya da dikey olarak birbirine değen en az iki aynı kristale dokun. Klavyede ok tuşlarını ve boşluğu kullan. 20 hamlen var.'),
@@ -33,6 +33,30 @@ const arcade = [
     cue:two('Tap matching groups of 2 or more. You have 20 moves.','En az iki aynı kristalden oluşan gruplara dokun. 20 hamlen var.')
   }
 ];
+const campaigns = {
+  'sunset-rush': {
+    count:3, mode:two('Time trial','Zamana karşı'), extra:two('Endless','Sonsuz'),
+    names:two(['Sunset Bay','Neon Mile','Sky Bridge'],['Günbatımı Koyu','Neon Caddesi','Gök Köprüsü']),
+    tagline:two('Race the clock on three coastal routes. Thread through traffic and cross the line in one piece.','Üç sahil rotasında zamana karşı yarış. Trafiği aş, süre dolmadan finişe ulaş.'),
+    controls:two('Use A/D or ← → to steer, W or ↑ for gas, S or ↓ to brake. On touch, hold to accelerate, drag sideways to steer and down to brake.','A/D veya ← → ile yön ver. W veya ↑ ile gaz ver, S veya ↓ ile fren yap. Dokunmatik ekranda gaz için basılı tut. Yön vermek için yana, fren için aşağı sürükle.'),
+    cue:two('W to accelerate · A/D to steer · S to brake. On touch, hold and drag.','W gaz · A/D direksiyon · S fren. Telefonda basılı tut ve sürükle.')
+  },
+  'orbit-break': {
+    count:4, mode:two('Missions','Görevler'), extra:two('Gates','Geçitler'),
+    names:two(['First Contact','Ice Run','Blackout','Dreadnought'],['İlk Temas','Buz Geçidi','Karartma','Dev Savaş Gemisi']),
+    tagline:two('Hunt drones, intercept missiles and take down a flagship across four combat missions.','Dört savaş görevinde dronları avla, füzeleri durdur ve düşman filosunun sancak gemisini düşür.'),
+    controls:two('Use WASD or the arrows to steer and aim. Hold Space to fire. With mouse or touch, hold and drag to steer and fire. Dodge red warnings.','WASD veya ok tuşlarıyla yön ver ve nişan al. Ateş etmek için boşluğu basılı tut. Fareyle veya parmağınla sürükleyerek de nişan alıp ateş edebilirsin. Kırmızı uyarılardan kaç.'),
+    cue:two('Move with WASD. Hold Space to fire, or drag to aim and fire.','WASD ile uç, boşlukla ateş et. Sürükleyerek de nişan alıp ateş edebilirsin.')
+  },
+  'gem-shift': {
+    count:12, mode:two('Expedition','Keşif'), extra:two('Daily board','Günlük'),
+    names:two([],[]),
+    tagline:two('Break through ice and use lightning gems to solve twelve crystal puzzles.','Buzları kır, şimşekli kristallerle satırları temizle ve 12 bulmacayı çöz.'),
+    controls:two('Match two or more touching gems. Tap or use arrows and Space. S shuffles once. Match on ice to break it. Thick ice takes two hits. From level 4, match five or more to make a lightning gem that clears a row.','Bitişik en az iki aynı kristale dokun veya ok tuşları ve boşlukla seç. S ile bir kez karıştır. Buzu üstünde eşleştirerek kır. Kalın buz iki vuruş ister. 4. bölümden itibaren en az beş kristal eşleştirip satırı temizleyen bir şimşek oluştur.'),
+    cue:two('Match groups of two or more to complete the goals before moves run out.','En az iki aynı kristali eşleştir. Hamlelerin bitmeden üstteki hedefleri tamamla.')
+  }
+};
+const shots = g => [1,2,3,4].map(n=>g.id+'-view'+n+'.webp');
 const announced = two('Announced','Duyuruldu');
 const games = [
   {id:'palm-coast', key:'palm-coast', title:'Palm Coast', cover:'palm-coast.webp',
@@ -92,7 +116,21 @@ for(const lang of ['en','tr']) {
   const header = (key,section) => `<header>
     <div class="wrap nav">
       <a class="brand" href="${url('home')}"><img src="/logo.webp" alt="LegendNoob Studios" width="152" height="45"></a>
-      <div class="finder" role="search">
+      <div class="sections">
+        <a ${!['studio','downloads','wishlist'].includes(section)?'class="here"':''} href="${url('home')}">${t('Store','Mağaza')}</a>
+        <a href="${url('arcade')}#library">${t('Library','Kütüphane')}</a>
+        <a ${section==='studio'?'class="here"':''} href="${url('studio')}">${t('Studio','Stüdyo')}</a>
+        <a ${section==='downloads'?'class="here"':''} href="${url('downloads')}">${nav.downloads}</a>
+      </div>
+      <div class="tools">
+        <a href="${file(key,other)}" lang="${other}" hreflang="${other}" aria-label="${t('Türkçe','English')}" title="${t('Türkçe','English')}">${icon('globe')}${other.toUpperCase()}</a>
+        <a href="${url('wishlist')}" class="wish" aria-label="${wish}" title="${wish}">${icon('heart')}<span class="wish-text">${wish}</span><span id="wlc" hidden>0</span></a>
+        <a class="account" href="/account.html" aria-label="${t('Account','Hesabım')}">${icon('account')}<span>${t('Account','Hesabım')}</span></a>
+      </div>
+    </div>
+    <div class="wrap subnav"><nav aria-label="${t('Main','Menü')}">${Object.entries(nav).slice(0,3).map(([id,title])=>`<a href="${url(id)}"${section===id?' aria-current="page"':''}>${icon(icons[id])}${title}</a>`).join('')}
+      <a class="daily" href="${url('arcade')}#challenge">${icon('trophy')}${t('Daily challenge','Günün görevi')}</a>
+    </nav>      <div class="finder" role="search">
         ${icon('search')}<input type="search" id="search" aria-label="${searchLabel}" placeholder="${searchLabel}" autocomplete="off" aria-controls="hits">
         <kbd>/</kbd>
         <div id="hits" hidden>
@@ -100,15 +138,7 @@ for(const lang of ['en','tr']) {
           <p hidden role="status">${t('No matching games. Try a title or genre.','Eşleşme yok. Oyun adı veya türüyle aramayı dene.')}</p>
         </div>
       </div>
-      <div class="tools">
-        <a href="${file(key,other)}" lang="${other}" hreflang="${other}" aria-label="${t('Türkçe','English')}" title="${t('Türkçe','English')}">${icon('globe')}${other.toUpperCase()}</a>
-        <a href="${url('wishlist')}" class="wish" aria-label="${wish}" title="${wish}">${icon('heart')}<span id="wlc" hidden>0</span></a>
-        <a class="account" href="/account.html" aria-label="${t('Account','Hesabım')}">${icon('account')}<span>${t('Account','Hesabım')}</span></a>
-      </div>
-    </div>
-    <div class="subnav"><nav class="wrap" aria-label="${t('Main','Menü')}">${Object.entries(nav).map(([id,title])=>`<a href="${url(id)}"${section===id?' aria-current="page"':''}>${icon(icons[id])}${title}</a>`).join('')}
-      <a class="daily" href="${url('arcade')}#challenge">${icon('trophy')}${t('Daily challenge','Günün görevi')}</a>
-    </nav></div>
+</div>
   </header>`;
   const footer = `<footer><div class="wrap"><span>© 2026 LegendNoob Studios</span><a href="${url('studio')}">${t('About the studio','Stüdyo hakkında')}</a><a href="/privacy.html">${t('Privacy policy','Gizlilik politikası')}</a></div></footer>`;
 
@@ -141,11 +171,11 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css?v=3">
-  <script defer src="/platform.js?v=3"></script>
+  <link rel="stylesheet" href="/platform.css?v=4">
+  <script defer src="/platform.js?v=4"></script>
   <script defer src="/community.bundle.js?v=2"></script>
   <script defer src="/profile.js?v=2"></script>
-  ${game?'<script type="module" src="/arcade.js?v=3"></script>':''}
+  ${game?'<script type="module" src="/arcade.js?v=4"></script>':''}
 </head>
 <body data-page="${key}"${game?' data-game="'+game+'"':''}>
   ${header(key,section)}
@@ -169,24 +199,56 @@ for(const lang of ['en','tr']) {
     <div class="row"><h2>${icon(name)}${title}</h2><a class="more" href="${url(link)}">${t('View all','Tümünü gör')}${icon('arrow')}</a></div>
     ${grid(list)}
   </section>`;
+
+  const view=t('View screenshot','Ekran görüntüsünü aç');
+  function pictureStrip(g) {
+    return (g.pictures || shots(g)).map((img,n)=>`<button class="peek" aria-label="${view} · ${g.title} · ${n+1}" aria-pressed="false"><img src="/${img}" alt="" loading="lazy"></button>`).join('');
+  }
   const hero = `<section class="hero" aria-label="${t('Featured games','Öne çıkan oyunlar')}">
     <h1 class="sr">${t('LegendNoob Platform — Free browser games and studio games','LegendNoob Platform — Ücretsiz tarayıcı oyunları ve büyük oyunlar')}</h1>
-
+    <div class="shelf-line"><h2>${t('Featured games','Öne çıkan oyunlar')}</h2><span></span>
+    <button data-shift="-1" aria-label="${t('Previous game','Önceki oyun')}">${icon('left')}</button>
+    <button data-shift="1" aria-label="${t('Next game','Sonraki oyun')}">${icon('right')}</button></div>
     ${featured.map((g,i)=>`<article class="slide ${g.id}" ${i?'hidden':''}>
-      <img class="backdrop" src="/${g.cover ? 'pc2.webp' : g.id+'.webp'}" ${i?'loading="lazy"':'fetchpriority="high"'} alt="">
-      <div class="intro">
-        <span class="eyebrow">${icon(g.cue?'bolt':'monitor')}${g.cue?t('3D Arcade','3D Mini oyun'):t('Studio spotlight','Stüdyodan')}<i></i>${g.type[lang]}</span>
-        <h2 lang="en">${g.title.split(' ')[0]} <em>${g.title.split(' ')[1]}</em></h2>
-        <p>${g.tagline[lang]}</p>
-        <div class="hero-actions">
+      <a href="${url(g.id)}" class="stage" aria-label="${g.title}">
+        <img class="backdrop" src="/${g.cover || g.id+'.webp'}" ${i?'loading="lazy"':'fetchpriority="high"'} alt="">
+        ${g.cue?`<strong lang="en">${g.title.split(' ')[0]}<em>${g.title.split(' ')[1]}</em></strong>`:''}
+        <img class="preview" alt="" hidden>
+      </a>
+      <div class="info">
+        <h2><a href="${url(g.id)}">${g.title}</a></h2>
+        <div class="filmstrip">${pictureStrip(g)}</div>
+        <p>${g.cue?campaigns[g.id].tagline[lang]:g.tagline[lang]}</p>
+        <div class="tags"><span>${g.type[lang]}</span><span>${g.cue?campaigns[g.id].mode[lang]:g.status[lang]}</span>${g.cue?'<span>3D</span>':''}</div>
+        <div class="hero-actions">${g.cue?`<b>${t('Free','Ücretsiz')}</b>`:''}
           <a class="primary" href="${url(g.id)}">${g.cue?icon('play')+play:t('View game','Oyunu incele')+icon('arrow')}</a>
-          <button class="square" data-share data-link="${url(g.id)}" data-title="${g.title}" aria-label="${t('Share','Paylaş')} ${g.title}" title="${t('Share','Paylaş')}">${icon('share')}</button><span class="toast" role="status"></span>
         </div>
       </div>
     </article>`).join('\n')}
-    <div class="slider"><button data-shift="-1" aria-label="${t('Previous game','Önceki oyun')}">${icon('left')}</button>
-    ${featured.map((g,i)=>`<button class="select" aria-pressed="${i===0}" aria-label="${g.title}"><img src="/${g.cover?'pc2.webp':g.id+'-small.webp'}" alt=""></button>`).join('')}
-    <button data-shift="1" aria-label="${t('Next game','Sonraki oyun')}">${icon('right')}</button></div>
+    <div class="selector">${featured.map((g,i)=>`<button class="select" aria-pressed="${i===0}" aria-label="${g.title}"></button>`).join('')}</div>
+  </section>`;
+  const catalog = `<section class="catalog">
+    <div class="row"><h2>${t('Game catalog','Oyun kataloğu')}</h2>
+      <div class="switchers">
+      ${[t('Play now','Hemen oyna'),t('In development','Geliştiriliyor'),t('Announced','Duyurulanlar')].map((label,i)=>`<button data-group="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="catalog-body"><div class="games-list">
+    ${[...arcade,...games].map((g,i)=>`<a href="${url(g.id)}" data-item="${i}" class="${g.id}" ${i>=3?'hidden':''}>
+       <div class="art"><img loading="lazy" src="/${g.cover || g.id+'-small.webp'}" alt=""></div>
+       <div><h3>${g.title}</h3><span>${g.type[lang]}${g.cue?' · '+campaigns[g.id].mode[lang]:''}</span></div>
+       <b>${g.cue?t('Free','Ücretsiz'):g.status[lang]}</b>${icon(g.cue?'play':'arrow')}
+    </a>`).join('')}</div><div class="catalog-view">
+      ${[...arcade,...games].map((g,i)=>`<a class="inspect ${g.id}" href="${url(g.id)}" ${i?'hidden':''}><div class="art"><img src="/${g.cue?shots(g)[2]:g.pictures?g.pictures[1]:g.cover}" loading="lazy" alt=""></div><h3>${g.title}</h3><p>${g.cue?campaigns[g.id].tagline[lang]:g.about[lang]}</p></a>`).join('')}
+    </div></div>
+  </section>`;
+  const library = `<section id="library" class="library"><h2>${t('My library','Kütüphanem')}</h2>
+    ${arcade.map(g=>`<div class="save" data-save="${g.id}" data-total="${campaigns[g.id].count}">
+      <a href="${url(g.id)}"><img src="/${g.id}-small.webp" alt=""><b>${g.title}</b></a>
+      <div class="completion"><span></span><progress max="${campaigns[g.id].count}" value="0"></progress></div>
+      <small>${campaigns[g.id].extra[lang]} · ${t('Best','Rekor')} <b data-best="${g.id}">—</b></small>
+      <a class="more" href="${url(g.id)}">${play}${icon('arrow')}</a>
+    </div>`).join('')}
   </section>`;
   const trailer = `<video class="trailer" src="/trailer.mp4" controls playsinline preload="none" poster="/dtu.jpeg" aria-label="Deeper Than Us: Chapter 1"></video>`;
   const countdown = `<span data-countdown></span>`;
@@ -202,13 +264,13 @@ for(const lang of ['en','tr']) {
     <h2></h2><p class="hint"></p></div>
     <a class="primary">${icon('play')}${t('Play','Oyna')}</a>
   </section>`;
-  page('home', homeTitle, homeDesc, hero + shelf('monitor','games',studioGames,games.slice(0,3)) + challenge + shelf('gamepad','arcade',browserGames,arcade) + milestone + picks, {schema:{alternateName:['LegendNoobPlatform','LegendNoob Studios']}});
+  page('home', homeTitle, homeDesc, hero + shelf('monitor','games',studioGames,games.slice(0,3)) + catalog + challenge + milestone + picks, {schema:{alternateName:['LegendNoobPlatform','LegendNoob Studios']}});
   function heading(title,copy) {
     return `<div class="heading"><h1>${title}</h1><p>${copy}</p></div>`;
   }
-  const arcadeDesc = t('Play for free on your phone or computer. Your personal bests stay in this browser.','Telefonunda veya bilgisayarında ücretsiz oyna. Rekorların bu tarayıcıda saklanır.');
+  const arcadeDesc = t('Play 3 races, 4 space missions and 12 puzzles for free. Your progress stays in this browser.','3 yarış, 4 uzay görevi ve 12 bulmacayı ücretsiz oyna. İlerlemen bu tarayıcıya kaydedilir.');
   page('arcade',t('Free 3D Browser Games | LegendNoob Arcade','Ücretsiz 3D Mini Oyunlar Oyna | LegendNoob Arcade'),arcadeDesc,
-    heading(browserGames,arcadeDesc) + grid(arcade) + challenge + `<section class="records"><h2>${icon('trophy')}${t('Personal bests','Rekorların')}</h2>${arcade.map(g=>`<a href="${url(g.id)}">${g.title}<strong data-best="${g.id}">—</strong>${icon('arrow')}</a>`).join('')}</section>`);
+    heading(browserGames,arcadeDesc) + grid(arcade) + library + challenge);
   const studioDesc = t('Follow upcoming releases, watch trailers and add games to your wishlist.','Yeni oyunları takip et, fragmanları izle ve beğendiklerini istek listene ekle.');
   const filterForm = `<div class="filters">${Object.entries(filters).map(([id,name])=>`<label><input value="${id}" type="checkbox"><span>${name[lang]}</span></label>`).join('')}<button id="clear" hidden>${t('Clear filters','Temizle')}</button></div>
     <p id="matches" role="status"></p>`;
@@ -259,20 +321,28 @@ for(const lang of ['en','tr']) {
       {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g.type[lang],...(g.platforms?{gamePlatform:['Windows','macOS','Linux','Android','iOS']}:{} )}});
   }
   for(const g of arcade) {
-    gameImages.push({url:root + url(g.id), images:[g.id + '.webp']});
+    const tour=campaigns[g.id];
+    gameImages.push({url:root + url(g.id), images:[g.id + '.webp', ...shots(g)]});
     const title = t('Play '+g.title+' 3D Online Free | LegendNoob Arcade',g.title+' 3D Ücretsiz Oyna | LegendNoob Arcade');
     const best = t('Best','Rekor');
     const sound = t('Sound effects','Ses efektleri');
     const pause = t('Pause','Duraklat');
     const expand = t('Fullscreen','Tam ekran');
     const metric = g.id==='gem-shift'?t('Moves','Hamle'):g.id==='sunset-rush'?t('Lives','Can'):t('Gates','Geçit');
-    page(g.id,title,g.tagline[lang]+' '+arcadeDesc,`
+    page(g.id,title,tour.tagline[lang]+' '+t('Free on mobile and desktop.','Telefon ve bilgisayarda ücretsiz oyna.'),`
       ${back('arcade')}
       <div class="row"><h1>${g.title}</h1><div class="actions">${share}</div></div>
       <div class="play-layout">
+
+        <div class="station">
+        <div class="modes" role="group" aria-label="${t('Game mode','Oyun modu')}">
+         <button data-render="tour" aria-pressed="true">${icon('cube')}${tour.mode[lang]}</button>
+         <button data-render="endless" aria-pressed="false">${tour.extra[lang]}</button>
+         <button data-render="classic" aria-pressed="false">${t('Classic','Klasik')}</button>
+        </div>
         <div class="machine" tabindex="-1">
           <div class="hud">
-            <span>${t('Score','Puan')} <b id="score">0</b></span><span>${metric} <b id="metric">—</b></span><span>${best} <b data-best="${g.id}">0</b></span>
+            <span>${t('Score','Puan')} <b id="score">0</b></span><span><i id="counter">${metric}</i> <b id="metric">—</b></span><span>${best} <b data-best="${g.id}">0</b></span>
             <button id="sound" aria-label="${sound}" title="${sound}" aria-pressed="true">${icon('speaker')}${icon('muted')}</button>
             <button id="pause" aria-label="${pause}" title="${pause}" disabled>${icon('pause')}</button>
             <button id="expand" aria-label="${expand}" title="${expand}">${icon('expand')}</button>
@@ -281,16 +351,26 @@ for(const lang of ['en','tr']) {
             <canvas id="surface" width="800" height="480" tabindex="0" aria-label="${g.title} · ${g.controls[lang]}"></canvas>
             <div class="overlay ready" style="--cover:url('/${g.id}.webp')">
               <h2 id="result" aria-live="polite">${g.title}</h2>
-              <div class="modes" role="group" aria-label="${t('Graphics','Grafik')}"><button data-render="3d" aria-pressed="true">${icon('cube')}3D</button><button data-render="classic" aria-pressed="false">${t('Classic','Klasik')}</button></div>
               <p id="message">${g.cue[lang]}</p>
               <div class="actions"><button class="primary" id="start">${icon('play')}<span>${t('Start game','Başla')}</span></button>
-              <button class="secondary" data-share hidden>${icon('share')}${t('Share score','Skoru paylaş')}</button><span class="toast" role="status"></span></div>
+              <button class="secondary" id="restart" hidden>${t("Restart","Baştan başla")}</button><button class="secondary" data-share hidden>${icon('share')}${t('Share result','Sonucu paylaş')}</button><span class="toast" role="status"></span></div>
             </div>
           </div>
           <div class="game-notice" role="status" hidden></div>
         </div>
-        <aside><div class="target" hidden>${icon('trophy')}<span></span></div><p class="eyebrow">${g.type[lang]}</p><h2>${t('How to play','Nasıl oynanır?')}</h2><p>${g.controls[lang]}</p><p id="rules">${g.about[lang]}</p><p class="extras">${g.extra[lang]}</p></aside>
+
+        </div>
+        <aside><div class="route" data-count="${tour.count}">
+          <p class="eyebrow">${tour.mode[lang]}</p>
+          <h2 id="stage-name"></h2><p id="objective"></p>${g.id==='sunset-rush'?'<p id="medal-clock"></p>':''}
+          <div class="levels">${Array.from({length:tour.count},(_,n)=>`<button data-level="${n}" data-name="${tour.names[lang][n]||t('Level ','Bölüm ')+(n+1)}">${n+1}</button>`).join('')}</div>
+          <p class="tour-controls" data-cue="${tour.cue[lang]}">${tour.controls[lang]}</p>
+        </div>
+        <div class="survival" hidden><div class="target" hidden>${icon('trophy')}<span></span></div><p class="eyebrow">${g.type[lang]}</p><h2>${t('How to play','Nasıl oynanır?')}</h2><p>${g.controls[lang]}</p><p id="rules">${g.about[lang]}</p><p class="extras">${g.extra[lang]}</p></div></aside>
       </div>
+      <section class="gallery-shots"><h2>${t('Screenshots','Ekran görüntüleri')}</h2><div class="filmstrip">${pictureStrip(g)}</div>
+       <dialog class="viewer"><button aria-label="${t('Close','Kapat')}">×</button><img alt="${g.title}"></dialog>
+      </section>
       ${shelf('gamepad','arcade',t('More browser games','Diğer mini oyunlar'),arcade.filter(otherGame=>otherGame!==g))}`,
       {section:'arcade',game:g.id,cover:g.id+'.webp',schema:{'@type':'VideoGame',name:g.title,genre:g.type[lang],gamePlatform:'Web browser',isAccessibleForFree:true,playMode:'SinglePlayer'}});
   }

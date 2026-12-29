@@ -35,7 +35,30 @@ function canPlay(board) {
   return board.some((c,i) => board[i+H] === c || (i%H && board[i-1] === c));
 }
 
-export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
+// A1 is the upper left socket. Ice belongs to the tray, lightning to a
+// particular gem. The same level always opens and refills in the same order.
+const stages = [
+  {seed:71017, moves:7, any:12},
+  {seed:71130, moves:7, kind:2, any:7},
+  {seed:71243, moves:8, ice:'A5 C3 D2 F6 H5'},
+  {seed:71356, moves:7, ice:'B2 D2 F2 H2 E4 G5 H6', bolts:'A2'},
+  {seed:71469, moves:10, kind:4, any:8, ice:'A5 C2 E4 H4 I3', bolts:'E4'},
+  {seed:71582, moves:9, ice:'A5 I4 G4 H4', thick:'D4 E4', bolts:'A4 I2'},
+  {seed:71695, moves:10, kind:1, any:12, ice:'B2 C3 F3 G3 H5', thick:'D2', bolts:'C3'},
+  {seed:71808, moves:12, ice:'B2 C3 E5 G3 H2', thick:'D4 F4', bolts:'E3'},
+  {seed:71921, moves:12, kind:2, any:13, ice:'A3 C2 D3 F4 G6 I6', thick:'C4 G5', bolts:'H6'},
+  {seed:72034, moves:12, kind:3, any:12, ice:'A2 C3 E4 G3 I2 C5 G5', thick:'E2 E6', bolts:'B5'},
+  {seed:72147, moves:12, kind:1, any:14, ice:'B2 B4 B6 D2 D6 F2 F6 H2 H4 H6', thick:'D4 F4', bolts:'I6'},
+  {seed:72260, moves:12, kind:2, any:16, ice:'B3 H3 C2 G2', thick:'C4 E4 G4 D3 F3 E5', bolts:'A3 I4'}
+];
+const sockets = text => text ? text.split(' ').map(s=>(s.charCodeAt(0)-65)*H+Number(s[1])-1) : [];
+export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t, variant='endless', level=0}) {
+  const stageIndex=clamp(level|0,0,stages.length-1);
+  const stage=variant==='tour'?stages[stageIndex]:null;
+  const lightning=stage && stageIndex>=3;
+  const centerY=stage?263:236, zoom=stage?.886:1;
+  const projectX=x=>screenX(x*zoom);
+  const projectY=y=>centerY+(screenY(y)-236)*zoom;
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'low-power'});
   const scene = new T.Scene();
@@ -43,7 +66,8 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
   camera.position.z = 16;
   const tray = new T.Group();
   tray.rotation.x = -TILT;
-  tray.position.y = 4 / SCALE;
+  tray.position.y = (240-centerY) / SCALE;
+  tray.scale.setScalar(zoom);
   scene.add(tray);
   scene.background = new T.Color(0x091127);
   const sky = new T.HemisphereLight(0xddeeff,0xd2bdf8,1.55);
@@ -317,6 +341,88 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
   }
   mine();
 
+  // The tour's cave lights reflect in each rotating facet. A tiny static
+  // cubemap gives sharp highlights without six extra scene renders per frame.
+  if(stage) {
+    const faces=Array.from({length:6},(_,face)=>{
+      const panel=document.createElement('canvas');
+      panel.width=panel.height=128;
+      const c=panel.getContext('2d');
+      c.fillStyle='#071326'; c.fillRect(0,0,128,128);
+      c.translate(64,64); c.rotate([.5,-.6,.12,-.3,-.5,.6][face]);
+      c.fillStyle=face%2?'#ffcb8c':'#a0dfff';
+      c.fillRect(-116,-53,232,9);
+      c.fillStyle='#ffffff';
+      c.fillRect(-93,10,182,face===2?48:17);
+      c.fillRect(-93,32,182,3);
+      return panel;
+    });
+    jewelMat.envMap=new T.CubeTexture(faces);
+    jewelMat.envMap.colorSpace=T.SRGBColorSpace;
+    jewelMat.envMap.needsUpdate=true;
+    jewelMat.combine=T.AddOperation;
+    jewelMat.reflectivity=.115;
+  }
+
+  function snowflake(c,x,y,r) {
+    c.save(); c.translate(x,y); c.lineCap='round'; c.strokeStyle='#edffff';
+    c.lineWidth=r*.14;
+    for(let i=0;i<6;i++) {
+      c.rotate(Math.PI/3);
+      c.beginPath(); c.moveTo(0,0); c.lineTo(0,r);
+      c.moveTo(-r*.24,r*.64); c.lineTo(0,r*.43); c.lineTo(r*.24,r*.64); c.stroke();
+    }
+    c.restore();
+  }
+  function boltIcon(c,x,y,r) {
+    c.save(); c.translate(x,y); c.scale(r/48,r/48);
+    const color=c.createLinearGradient(0,-46,0,46);
+    color.addColorStop(0,'#ffffff'); color.addColorStop(.48,'#fff889'); color.addColorStop(1,'#ffc326');
+    c.beginPath(); c.moveTo(6,-46); c.lineTo(-30,8); c.lineTo(-4,8);
+    c.lineTo(-14,46); c.lineTo(30,-11); c.lineTo(6,-11); c.lineTo(21,-46); c.closePath();
+    c.lineJoin='round'; c.strokeStyle='#371b09'; c.lineWidth=14; c.stroke();
+    c.strokeStyle='#ffae13'; c.lineWidth=6; c.stroke();
+    c.fillStyle=color; c.fill(); c.restore();
+  }
+  // The frozen rim stays on the socket as stones fall past it. Numbers on
+  // the corner tabs show exactly how many more hits are needed there.
+  function iceTile(c,n) {
+    const hue=c.createLinearGradient(0,0,128,128);
+    hue.addColorStop(0,'#f1ffff'); hue.addColorStop(.33,'#72ddff');
+    hue.addColorStop(.6,'#168dd8'); hue.addColorStop(1,'#c7ffff');
+    c.beginPath(); c.roundRect(8,8,112,112,13); c.strokeStyle=hue; c.lineWidth=n===2?14:9; c.stroke();
+    c.fillStyle=n===2?'#91e7ff44':'#91e7ff16'; c.fill();
+    c.strokeStyle='#d3fcff'; c.lineWidth=2.5;
+    c.beginPath(); c.moveTo(16,67); c.lineTo(27,60); c.lineTo(22,47); c.lineTo(43,38);
+    c.moveTo(23,47); c.lineTo(10,38); c.moveTo(84,9); c.lineTo(78,27); c.lineTo(94,34); c.lineTo(87,51);
+    c.moveTo(94,34); c.lineTo(111,23); c.stroke();
+    c.beginPath(); c.moveTo(0,44); c.lineTo(0,12); c.lineTo(12,0); c.lineTo(49,0);
+    c.lineTo(39,34); c.lineTo(0,44); c.fillStyle='#087dbf'; c.fill(); c.stroke();
+    snowflake(c,21,18,15);
+    c.beginPath(); c.arc(105,105,21,0,TAU); c.fillStyle='#032f61'; c.fill(); c.stroke();
+    c.fillStyle='#ffffff'; c.font='900 32px Inter, sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText(n,105,105);
+  }
+  function decal(map,order) {
+    const mat=layer(map);
+    mat.depthTest=false;
+    const mesh=instances(tray,square,mat,COUNT);
+    mesh.renderOrder=order;
+    return mesh;
+  }
+  const ice=stage?[1,2].map(n=>decal(texture(128,128,c=>iceTile(c,n)),4)):[];
+  const charges=lightning?decal(texture(128,128,c=>{
+    radial(c,64,64,64,'#ffbe19e0'); boltIcon(c,64,64,51);
+  }),5):null;
+  const beams=lightning?decal(texture(512,52,c=>{
+    const g=c.createLinearGradient(0,0,0,52);
+    for(const [p,color] of [[0,'#ffaa0000'],[.48,'#ffe373'],[.5,'#ffffea'],[.52,'#ffe373'],[1,'#ffac0000']]) g.addColorStop(p,color);
+    c.fillStyle=g; c.fillRect(0,0,512,52);
+    c.strokeStyle='#ffffff'; c.lineWidth=2; c.beginPath(); c.moveTo(0,26);
+    for(let i=1;i<=48;i++) c.lineTo(i*512/48,26+Math.sin(i*2.5)*8);
+    c.stroke();
+  }),6):null;
+
   function label(width,height) {
     const map=texture(width*2,height*2);
     map.generateMipmaps=false;
@@ -338,8 +444,20 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
     }
     return {mesh,mat,place,paint};
   }
-  const shuffleButton=label(68,78), medals=label(64,220), toast=label(250,76);
-  medals.place(768,240);
+  const shuffleButton=label(68,78), medals=stage?label(688,62):label(64,220), toast=label(250,76);
+  if(stage) medals.place(400,32);
+  else medals.place(768,240);
+  if(lightning) {
+    const guide=label(84,125);
+    guide.place(749,240);
+    guide.paint(c=>{
+      c.fillStyle='#0d1831dd'; c.strokeStyle='#fcc269'; c.lineWidth=2;
+      c.beginPath(); c.roundRect(8,4,68,117,22); c.fill(); c.stroke();
+      c.font='900 22px Inter, sans-serif'; c.fillStyle='#ffeab8'; c.fillText('5+',42,25);
+      c.fillStyle='#ffd263'; c.beginPath(); c.moveTo(35,43); c.lineTo(49,43); c.lineTo(42,51); c.fill();
+      radial(c,42,83,37,'#ff9703b0'); boltIcon(c,42,83,25);
+    });
+  }
   function drawButton() {
     shuffleButton.paint(c=>{
       c.translate(34,39);
@@ -365,7 +483,50 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
       c.fillText(shuffleAvailable?'1':'0',15,20);
     });
   }
+  function drawObjectives(c) {
+    const goals=[];
+    if(stage.any) {
+      const names=t(['Green','Gold','Pink','Blue','Purple'],['Yeşil','Altın','Pembe','Mavi','Mor']);
+      goals.push({title:names[stage.kind]||t('Any color','Her renk'),done:collected,total:stage.any});
+    }
+    if(iceTotal) goals.push({title:t('Break ice','Buz kır'),done:iceTotal-iceLeft,total:iceTotal,frozen:true});
+    const width=goals.length===2?668:411, start=(688-width)/2;
+    c.fillStyle='#07132af5'; c.lineWidth=1.5; c.strokeStyle='#5e83a4';
+    c.beginPath(); c.roundRect(start,3,width,56,17); c.fill(); c.stroke();
+    c.fillStyle='#ffcd67'; c.font='900 17px Inter, sans-serif';
+    c.fillText(t('LEVEL ','BÖLÜM ')+String(stageIndex+1).padStart(2,'0'),start+61,31);
+    const span=(width-119)/goals.length;
+    goals.forEach(({title,done,total,frozen},i)=>{
+      const left=start+116+i*span, x=left+30;
+      c.fillStyle='#344568'; c.fillRect(left,12,1,38);
+      if(frozen) {
+        c.fillStyle='#128ac3'; c.beginPath(); c.roundRect(x-17,14,34,34,7); c.fill();
+        snowflake(c,x,31,14);
+      } else {
+        const [n,offset,,,,,base,fire]=gems[stage.kind??0];
+        const g=c.createLinearGradient(x,13,x,48);
+        if(stage.kind===undefined) {
+          ['#ffbbe4','#ff697c','#ffdd3b','#2affb8','#5f9aff','#cb63ff'].forEach((shade,j)=>g.addColorStop(j/5,shade));
+        } else {
+          g.addColorStop(0,'#fff'); g.addColorStop(.45,'#'+fire.toString(16).padStart(6,'0'));
+          g.addColorStop(1,'#'+base.toString(16).padStart(6,'0'));
+        }
+        c.beginPath();
+        for(let k=0;k<n;k++) c.lineTo(x+18*Math.cos((k/n+offset)*TAU),31+18*Math.sin((k/n+offset)*TAU));
+        c.closePath(); c.fillStyle=g; c.fill(); c.strokeStyle='#eefbff'; c.stroke();
+      }
+      c.textAlign='left'; c.font='750 20px Inter, sans-serif'; c.fillStyle='#f2f7ff';
+      c.fillText(title,left+54,27,span-151);
+      c.textAlign='right'; c.font='900 22px Inter, sans-serif';
+      c.fillStyle=done>=total?'#6bffbc':'#ffcd67';
+      c.fillText(Math.min(total,done)+'/'+total,left+span-18,27,81);
+      c.fillStyle='#314663'; c.fillRect(left+54,43,span-72,4);
+      c.fillStyle=done>=total?'#59ffab':frozen?'#67deff':'#ffca5b';
+      c.fillRect(left+54,43,(span-72)*Math.min(1,done/total),4);
+    });
+  }
   function drawMedals() {
+    if(stage) return medals.paint(drawObjectives);
     medals.paint(c=>{
       c.translate(32,110);
       c.fillStyle='#07142fdb'; c.strokeStyle='#59709b'; c.lineWidth=1.5;
@@ -406,24 +567,60 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
   }
 
   let board,dropRandom,mixRandom,score,moves,streak,shuffleAvailable;
-  let cursor,buttonHover,selected,hint,animations,debris,invalid,shake,clock,busy,idle,ended;
+  let cursor,buttonHover,selected,preview,hint,animations,debris,invalid,shake,clock,busy,idle,ended;
+  let collected, iceLeft, iceTotal, bolts, frost, complete, blastRows, flashTime;
   const nextGem=()=>Math.floor(dropRandom()*gems.length);
-  function readyBoard() {
-    if(!canPlay(board)) board[H]=board[0];
-    // If untouched for a while a pair twinkles. This never spends a turn.
-    hint=null;
-    for(let i=0;i<COUNT;i++) {
-      const group=cluster(board,i);
-      if(group.size>=2 && (!hint||group.size>hint.size)) hint=group;
+  function select(i) {
+    const connected=cluster(board,i);
+    const group=bolts.size?new Set(connected):connected;
+    const rows=new Set();
+    // A lightning gem can be detonated on its own, or with its colour group.
+    for(const index of connected) {
+      if(!bolts.has(index) || rows.has(index%H)) continue;
+      rows.add(index%H);
+      for(let j=index%H;j<COUNT;j+=H) group.add(j);
     }
-    selected=cursor>=0?cluster(board,cursor):null;
+    return {group,rows,connected};
+  }
+  function previewMove() {
+    const current=cursor>=0?select(cursor):null;
+    selected=current?.connected;
+    preview=current?.rows;
+  }
+  function priority(group) {
+    if(!stage) return group.size;
+    let rank=group.size, remaining=(stage.any||0)-collected;
+    for(const i of group) {
+      if(frost[i]) rank+=12;
+      if(remaining>0 && stage.kind===board[i]) { rank+=3; remaining--; }
+    }
+    return rank;
+  }
+  function readyBoard() {
+    if(!bolts.size&&!canPlay(board)) board[H]=board[0];
+    // In the campaign, prefer inviting players to break ice over raw points.
+    hint=null;
+    let best=-1;
+    for(let i=0;i<COUNT;i++) {
+      const {group,connected}=select(i);
+      const rank=priority(group);
+      if(group.size>=2 && rank>best) { hint=connected; best=rank; }
+    }
+    previewMove();
   }
   function reset() {
-    const day=Math.floor(Date.now()/86400000);
+    const day=stage?.seed??Math.floor(Date.now()/86400000);
     dropRandom=randomStream(day); mixRandom=randomStream(day ^ 0x77bd3e);
     board=Array.from({length:COUNT},nextGem);
     score=streak=busy=shake=messageTime=clock=idle=0;
-    moves=20; cursor=invalid=-1; buttonHover=ended=false;
+    moves=stage?.moves??20; cursor=invalid=-1; buttonHover=ended=complete=false;
+    bolts=new Set(sockets(stage?.bolts));
+    frost=new Uint8Array(COUNT);
+    for(const i of sockets(stage?.ice)) frost[i]=1;
+    for(const i of sockets(stage?.thick)) frost[i]=2;
+    iceLeft=iceTotal=frost.reduce((sum,n)=>sum+n,0);
+    collected=flashTime=0;
+    blastRows=new Set();
     shuffleAvailable=true; animations=[]; debris=[];
     readyBoard(); drawMedals(); drawButton();
     updateHud(score,moves);
@@ -439,54 +636,70 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
     }
   }
   function choose(i) {
-    if(busy || !moves || i<0 || i>=COUNT) return;
+    if(ended || complete || busy || !moves || i<0 || i>=COUNT) return;
     idle=0;
-    const group=cluster(board,i), count=group.size;
+    const {group,rows,connected}=select(i), count=group.size;
     if(count<2) {
       invalid=i; shake=.3; effect('button');
-      announce(t('Match 2+','En az 2 eşleştir'),'',screenX(xOf(i)),screenY(yOf(i))-46,.68,'#ffbdba');
+      announce(t('Match 2+','En az 2 eşleştir'),'',projectX(xOf(i)),projectY(yOf(i))-46,.68,'#ffbdba');
       return;
     }
     shake=0;
     const kind=board[i], gain=10*count*count, prior=score;
     score+=gain; moves--;
     streak=count>=3?streak+1:0;
-    const star=Math.min(3,Math.floor(score/1000))>Math.min(3,Math.floor(prior/1000));
+    const star=!stage && Math.min(3,Math.floor(score/1000))>Math.min(3,Math.floor(prior/1000));
+    const charge=lightning && connected.size>=5;
+    blastRows=rows; flashTime=rows.size?.35:0;
+    let iceHits=0;
     let cx=0,cy=0;
     for (const index of group) {
       const x=xOf(index),y=yOf(index);
       cx+=x; cy+=y;
-      burst(x,y,kind);
+      burst(x,y,board[index]);
+      if(frost[index]) { frost[index]--; iceHits++; iceLeft--; burst(x,y,3); }
+      if(stage?.any && (stage.kind===undefined || board[index]===stage.kind)) collected++;
     }
     cx/=count; cy/=count;
     if(star){ burst(cx,cy,1,true); drawMedals(); }
-    const extra=star ? t('STAR EARNED','YILDIZ KAZANDIN') : streak>1 ?
+    if(stage) {
+      complete=iceLeft===0 && collected>=(stage.any||0);
+      drawMedals();
+      if(complete) burst(cx,cy,1,true);
+    }
+    const extra=complete?t('LEVEL CLEAR!','BÖLÜM GEÇİLDİ!'):charge?t('LIGHTNING READY','ŞİMŞEK HAZIR'):
+      rows.size?t('LIGHTNING!','ŞİMŞEK!'):iceHits?t('ICE −','BUZ −')+iceHits:
+      star ? t('STAR EARNED','YILDIZ KAZANDIN') : streak>1 ?
       t(streak+' IN A ROW',streak+' KEZ ÜST ÜSTE') : count>=5?t('BRILLIANT!','HARİKA!'):'';
     const highlight = '#' + gems[kind][8].toString(16).padStart(6,'0');
-    announce('+'+gain,extra,screenX(cx),screenY(cy)-8,extra?.83:.62,star?'#ffdd65':highlight);
+    announce('+'+gain,extra,projectX(cx),projectY(cy)-8,extra?.83:.62,star||complete?'#ffdd65':highlight);
     // Pack each column bottom-up. Drawing the replacements bottom-first
     // preserves the exact refill order of the original daily puzzle.
     animations=[];
+    const remaining=new Set();
     for(let x=0;x<W;x++) {
       let dest=H-1;
       const index=x*H;
       for(let y=H-1;y>=0;y--) {
         if(group.has(index+y)) continue;
         board[index+dest]=board[index+y];
+        if(bolts.has(index+y)) remaining.add(index+dest);
         if(dest>y) animations[index+dest]={distance:dest-y};
         dest--;
       }
       const missing=dest+1;
+      if(charge && x===Math.floor(i/H)) remaining.add(index+dest);
       for(;dest>=0;dest--) {
         board[index+dest]=nextGem();
         animations[index+dest]={distance:missing,spawn:true};
       }
     }
+    bolts=remaining;
     busy=reduced?.1:.3;
     readyBoard(); updateHud(score,moves); effect('collect');
   }
   function shuffle() {
-    if(!moves || busy || !shuffleAvailable) return;
+    if(ended || complete || !moves || busy || !shuffleAvailable) return;
     const ids=Array.from({length:COUNT},(_,i)=>i);
     // Permute existing gems only. A shuffle can't change the refill stream.
     do {
@@ -496,6 +709,7 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
       }
     } while(!canPlay(ids.map(i=>board[i])));
     board=ids.map(i=>board[i]);
+    bolts=new Set(ids.flatMap((from,to)=>bolts.has(from)?[to]:[]));
     animations=ids.map(from=>({from}));
     shuffleAvailable=false; shake=idle=0;
     busy=reduced?.1:.53;
@@ -503,14 +717,15 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
     announce(t('Shuffled','Karıştırıldı'),'',400,240,.58,'#a7fff6');
   }
   function position(x,y) {
-    const a=Math.floor((x-400)/SCALE+4.5), b=Math.floor((y-236)/(SCALE*COS)+3);
+    const a=Math.floor((x-400)/(SCALE*zoom)+4.5), b=Math.floor((y-centerY)/(SCALE*COS*zoom)+3);
     return a>=0 && a<W && b>=0 && b<H ? a*H+b:-1;
   }
-  const overButton=(x,y)=>(x-32)**2+(y-240)**2<=32**2;
+  const buttonX=stage?51:32;
+  const overButton=(x,y)=>(x-buttonX)**2+(y-240)**2<=(stage?43:32)**2;
   function point(index,button=false) {
     if(cursor===index && button===buttonHover) return;
     cursor=index; buttonHover=button;
-    selected=cursor>=0?cluster(board,cursor):null;
+    previewMove();
     idle=0;
   }
   function tap(x,y) {
@@ -535,29 +750,46 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
     if(ended) return;
     clock+=dt; idle+=dt;
     busy=Math.max(0,busy-dt);
+    flashTime=Math.max(0,flashTime-dt);
     messageTime=Math.max(0,messageTime-dt);
     shake=Math.max(0,shake-dt);
     if(!busy) animations=[];
     for(const p of debris) p.age+=dt;
     if(debris.length) debris=debris.filter(p=>p.age<p.life);
-    if(!moves && !messageTime && !busy) {ended=true; finish();}
+    if((complete||!moves) && !messageTime && !busy) {
+      ended=true;
+      if(!stage) return finish();
+      const label=t('Level ','Bölüm ')+(stageIndex+1);
+      const progress=[];
+      if(stage.any) progress.push(t('Gems ','Kristal ')+Math.min(stage.any,collected)+'/'+stage.any);
+      if(iceTotal) progress.push(t('Ice ','Buz ')+(iceTotal-iceLeft)+'/'+iceTotal);
+      const result=complete?t('Cleared','Tamamlandı'):t('Out of moves','Hamle bitti');
+      finish({won:complete,summary:[label,result,...progress].join(' · ')});
+    }
   }
-  const batches=[...stones,shadows,lights,halos,chips,flares,motes];
+  const batches=[...stones,shadows,lights,halos,chips,flares,motes,...ice];
+  if(lightning) batches.push(charges,beams);
   function draw() {
     const width=canvas.clientWidth||800;
     const scale=clamp(Math.ceil(width*(globalThis.devicePixelRatio||1)/80)/10,1,2);
     if(canvas.width!==Math.round(800*scale)) renderer.setSize(Math.round(800*scale),Math.round(480*scale),false);
     for(const b of batches) b.count=0;
     const wave=reduced?0:clock;
-    const hinting=idle>6 && (idle-6)%4<1.65 && (!selected || selected.size<2);
+    const hinting=idle>6 && (idle-6)%4<1.65 && (!selected || selected.size<2) && !preview?.size;
     const pulse=Math.sin(wave*6);
+    if(lightning && flashTime>0) {
+      beams.material.opacity=Math.min(1,flashTime*4)*(reduced?.25:1);
+      for(const row of blastRows) stamp(beams,0,yOf(row),0,9,flashTime*2.1,1);
+    }
     for(let i=0;i<COUNT;i++) {
       const kind=board[i];
       const focus=!busy && i===cursor;
       const match=!busy && (selected?.size>1 && selected.has(i));
+      const swept=!busy && preview?.has(i%H) && !selected.has(i);
       const suggest=hinting && hint?.has(i);
       const bad=i===invalid && !!shake;
       let x=xOf(i),y=yOf(i),z=.005,dx=0,dy=0,dz=0,size=1;
+      if(frost[i]) stamp(ice[frost[i]-1],x,y,0,.957,.957,1);
       const anim=animations[i];
       if(anim && !reduced) {
         if(anim.from!==undefined) {
@@ -587,16 +819,17 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
         dz=.034*Math.sin(wave*1.65+i*2);
       }
       if(bad&&!reduced) x+=Math.sin(shake*74)*.074*shake/.3;
-      if(focus||match||suggest||bad) {
-        const paint=bad?0xff714f:focus?0xffdd61:match?0x9ffffb:0x75b4d5;
+      if(focus||match||suggest||bad||swept) {
+        const paint=bad?0xff714f:focus?0xffdd61:swept?0xffad2b:match?0x9ffffb:0x75b4d5;
         stamp(halos,x,y,-.113,1,1,1,0,0,0,paint);
-        stamp(lights,x,y,-.098,1.3,1.35,1,0,0,0,bad?0xad1227:focus?0xf4a300:0x00b5b6);
+        stamp(lights,x,y,-.098,1.3,1.35,1,0,0,0,bad?0xad1227:focus||swept?0xf4a300:0x00b5b6);
         z+=focus?.095:match?.056:.033;
         size+=focus?.055:match?.035:.02;
         if(!reduced) { size+=.015*pulse; dy+=.145*Math.sin(clock*4); }
       }
       stamp(shadows,x+.037,y-.055,-.148,size*.995,size*.98,1);
       stamp(stones[kind],x,y,z,size,size,size,dx,dy,dz);
+      if(bolts.has(i)) stamp(charges,x,y,z+.13,size*(.88+.048*pulse),size*(.88+.048*pulse),1);
       // The highlight travels across the crown as it catches the key light.
       const glint=(wave*.52+i*.759)%4;
       if(glint<.62 && !anim || match) {
@@ -617,7 +850,7 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
       const s=.018+.054*(.5+.5*Math.sin(wave*2+i*.532));
       stamp(motes,x,y,.21,s,s,1,0,0,i,0xffd692);
     }
-    shuffleButton.place(32,240,buttonHover&&shuffleAvailable?1.08:1);
+    shuffleButton.place(buttonX,240,(stage?1.28:1)*(buttonHover&&shuffleAvailable?1.08:1));
     toast.mesh.visible=messageTime>0;
     if(messageTime>0) {
       const p=1-messageTime/messageDuration;
@@ -638,6 +871,7 @@ export function createPuzzle({canvas, THREE:T, effect, updateHud, finish, t}) {
       if(mesh.material) {
         assets.add(mesh.material);
         if(mesh.material.map) assets.add(mesh.material.map);
+        if(mesh.material.envMap) assets.add(mesh.material.envMap);
       }
       if(mesh.isInstancedMesh) mesh.dispose();
     });
