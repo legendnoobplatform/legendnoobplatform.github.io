@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
+const revision='22';
+write('store-version.txt',revision);
 const sitemap = [], catalog=[];
 
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -45,7 +47,7 @@ for(const lang of ['en','tr']) {
   const other = t('tr','en');
   const nav = {home:t('Discover','Keşfet'),games:t('Games','Oyunlar'),friends:t('Friends','Arkadaşlar'),studio:t('Studio','Stüdyo'),downloads:t('Downloads','İndir')};
   const wish = t('Wishlist','İstek listesi');
-  const account = '/account.html?lang='+lang;
+  const account = '/account.html?lang='+lang+'&amp;v='+revision;
   const login=t('Sign in','Oturum aç');
   const searchLabel=t('Search games','Oyun ara');
   const header = (key,section) => `<header>
@@ -106,14 +108,14 @@ for(const lang of ['en','tr']) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/platform.css?v=21">
-  <script defer src="/platform.js?v=21"></script>
-  <script defer src="/community.bundle.js?v=21"></script>
-  <script defer src="/profile.js?v=21"></script>
-  <script defer src="/chat.js?v=21"></script>
-  <script defer src="/members.js?v=21"></script>
+  <link rel="stylesheet" href="/platform.css?v=${revision}">
+  <script defer src="/platform.js?v=${revision}"></script>
+  <script defer src="/community.bundle.js?v=${revision}"></script>
+  <script defer src="/profile.js?v=${revision}"></script>
+  <script defer src="/chat.js?v=${revision}"></script>
+  <script defer src="/members.js?v=${revision}"></script>
 </head>
-<body data-page="${key}">
+<body data-page="${key}" data-store-rev="${revision}">
   ${header(key,section)}
   <main class="wrap">${content}</main>
   ${footer}

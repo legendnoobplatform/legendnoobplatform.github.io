@@ -2,6 +2,26 @@
 (() => {
   const el = selector => document.querySelector(selector);
   const params = new URLSearchParams(location.search);
+  const embedded=params.get('panel')==='1'&&window.frameElement?.id==='ln-profile-frame';
+  if(embedded){
+    document.body.classList.add('profile-embedded');
+    const panel=window.frameElement.closest('dialog');
+    const main=el('main');
+    if(panel&&window.ResizeObserver){
+      const fit=new ResizeObserver(()=>{
+        if(panel.open)panel.style.height=Math.max(230,Math.ceil(main.getBoundingClientRect().height)+6)+'px';
+      });
+      fit.observe(main);
+    }
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&panel?.open){
+        e.preventDefault();
+        panel.querySelector('.profile-close')?.click();
+      }
+    });
+  }
+  const version=document.body.dataset.storeRev;
+  const currentPath=path=>version?path+'?v='+version:path;
   const fragment = new URLSearchParams(location.hash.slice(1));
   const returned = params.has('code') || params.has('error') || fragment.has('error');
   let language=params.get('lang');
@@ -15,7 +35,8 @@
   if(tr) for(const node of document.querySelectorAll('[data-tr]')) node.textContent=node.dataset.tr;
   for(const link of document.querySelectorAll('[data-path]')){
     const k=link.dataset.path;
-    link.href=k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html';
+    link.href=currentPath(k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html');
+    if(embedded)link.target='_top';
   }
   const allowed=new Set(['friends','downloads']);
   let next=params.get('next');
@@ -90,6 +111,10 @@
     el('#retry').hidden=true;
     initialized=true;
     signed=Boolean(session?.user);
+    if(embedded&&!signed&&event==='INITIAL_SESSION'){
+      window.parent.location.replace('/account.html?lang='+document.documentElement.lang+'&v='+version);
+      return;
+    }
     if(event==='PASSWORD_RECOVERY'||(signed&&verifyingRecovery)) recovering=true;
     el('#account-email').textContent=session?.user?.email||'';
     if(signed&&(first||event==='SIGNED_IN')&&location.hash==='#password-settings')el('#password-settings').open=true;
@@ -105,7 +130,7 @@
     }
     if(signed && !recovering && next && (event==='INITIAL_SESSION'||event==='SIGNED_IN')){
       const target=next;next=null;
-      setTimeout(()=>{if(signed&&!recovering)location.replace('/'+target+t('','-tr')+'.html')},200);
+      setTimeout(()=>{if(signed&&!recovering)location.replace(currentPath('/'+target+t('','-tr')+'.html'))},200);
     }
     if(first && returned) history.replaceState(null,'','/account.html?lang='+document.documentElement.lang);
     render();

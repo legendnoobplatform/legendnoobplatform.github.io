@@ -39,3 +39,9 @@
 #password-settings p{margin-top:12px}
 #password-settings form{margin-top:10px}
 .signin .alt button:disabled{cursor:default}
+
+.signin.profile-embedded{min-height:100dvh;background:#142a41;scrollbar-color:#395672 #142a41}
+.profile-embedded header,.profile-embedded footer{display:none}
+.signin.profile-embedded main{padding:23px clamp(18px,5vw,32px) 25px;width:100%;margin:0;box-shadow:none;border:0;background:transparent}
+.profile-embedded h1{padding-right:46px;font-size:26px}
+.profile-embedded #profile-picture{width:56px;height:56px}

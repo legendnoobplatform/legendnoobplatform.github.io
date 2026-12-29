@@ -574,3 +574,10 @@ body:has(.messenger[open]){overflow:hidden}
 .person-actions .chat-open{min-width:84px}
 .room-link{display:inline-flex;gap:7px;align-items:center;font-size:14px}
 @media(max-width:520px){.party-room{grid-template-columns:1fr}.party-room img{max-width:135px}.invite-game{font-size:13px;gap:7px}.party-buttons button{font-size:12px}}
+
+html:has(.profile-overlay[open]){overflow:hidden;scrollbar-gutter:stable}
+.profile-overlay{position:fixed;inset:0;padding:0;margin:auto;width:min(484px,96vw);height:min(510px,92dvh);max-height:92dvh;background:#142a41;border:1px solid #365675;border-top:3px solid var(--ice);border-radius:9px;box-shadow:0 30px 90px #020b16a6;overflow:hidden}
+.profile-overlay::backdrop{background:#030c19c4;backdrop-filter:blur(5px)}
+.profile-overlay iframe{display:block;border:none;width:100%;height:100%;background:#142a41}
+.profile-close{position:absolute;top:14px;right:19px;z-index:1;width:35px;height:35px;border-radius:5px;display:grid;place-items:center;font:400 24px/1 system-ui;color:#cae5ff;background:#263e58}
+.profile-close:hover{background:#375876;color:white}

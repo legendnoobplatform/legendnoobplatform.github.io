@@ -1,9 +1,43 @@
 'use strict';
 
 (() => {
+  const isSite=window===window.top&&!document.querySelector('script[src="/desk.js"]');
+  const revision=document.body.dataset.storeRev;
+  const tr=document.documentElement.lang==='tr';
+  const pages=new Set(['home','games','friends','downloads','wishlist','studio','deeper-than-us','palm-coast']);
+  const page=document.body.dataset.page;
+  const legacy=()=>!!page&&(!pages.has(page)||!revision||
+    [...document.querySelectorAll('#hits a')].some(a=>!/^\/(?:palm-coast|deeper-than-us)(?:-tr)?\.html$/.test(a.pathname)));
+  function reloadStore(version){
+    const url=new URL(location.href);
+    if(!pages.has(page)){
+      url.pathname=tr?'/games-tr.html':'/games.html';
+      url.search='';url.hash='';
+    }
+    if(url.searchParams.get('v')===version)return;
+    url.searchParams.set('v',version);
+    location.replace(url.href);
+  }
+  if(isSite&&legacy()){
+    reloadStore('22');
+    return;
+  }
+  if(isSite&&page){
+    window.addEventListener('pageshow',async event=>{
+      if(legacy()){reloadStore('22');return}
+      if(!event.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+      // A restored history entry may predate the current deployment.
+      try{
+        const r=await fetch('/store-version.txt',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(5000)});
+        if(!r.ok)return;
+        const current=(await r.text()).trim();
+        if(/^\d{1,8}$/.test(current)&&Number(current)>Number(revision)&&!document.hidden)reloadStore(current);
+      }catch{/* Keep the working view when offline. */}
+    });
+  }
   const client = window.legendCommunityClient;
   if (!client) return;
-  const tr=document.documentElement.lang==='tr';
+
   const say=(en,turkish)=>tr?turkish:en;
   const accountLink=document.querySelector('.tools a.account');
   if(accountLink) watchUser(id=>{
@@ -13,6 +47,69 @@
     accountLink.title=label;
     accountLink.setAttribute('aria-label',label);
   });
+  // A signed-in profile is a history entry in this document. Back closes it
+  // without requesting or restoring another copy of the catalog.
+  if(isSite&&accountLink&&revision){
+    const dialog=document.createElement('dialog');
+    dialog.className='profile-overlay';
+    const label=say('My profile','Profilim');
+    dialog.setAttribute('aria-label',label);
+    const close=document.createElement('button');
+    close.className='profile-close';close.type='button';close.textContent='×';
+    close.title=say('Close profile','Profili kapat');
+    close.setAttribute('aria-label',close.title);
+    dialog.append(close);document.body.append(dialog);
+    let active=false,ready=false,frame=null,previousFocus=null;
+    const isEntry=()=>location.hash==='#profile'&&history.state?.legendProfile===true;
+    function hide(){
+      if(dialog.open)dialog.close();
+      if(frame){frame.remove();frame=null}
+      if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+      previousFocus=null;
+    }
+    function dismiss(){
+      if(isEntry())history.back();
+      else hide();
+    }
+    function sync(){
+      if(!isEntry()){hide();return}
+      if(!ready)return;
+      if(!active){hide();history.replaceState(null,'',location.pathname+location.search);return}
+      if(dialog.open)return;
+      previousFocus=document.activeElement;
+      const url=new URL(accountLink.href);
+      url.searchParams.set('panel','1');
+      url.searchParams.set('v',revision);
+      frame=document.createElement('iframe');
+      frame.id='ln-profile-frame';
+      frame.title=label;
+      frame.src=url.href;
+      dialog.append(frame);
+      dialog.showModal();
+    }
+    accountLink.addEventListener('click',e=>{
+      if(!active||e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;
+      e.preventDefault();
+      if(!isEntry())history.pushState({legendProfile:true},'','#profile');
+      sync();
+    });
+    close.onclick=dismiss;
+    dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+    dialog.addEventListener('click',e=>{
+      if(e.target!==dialog)return;
+      const box=dialog.getBoundingClientRect();
+      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dismiss();
+    });
+    window.addEventListener('popstate',sync);
+    window.addEventListener('hashchange',sync);
+    window.addEventListener('pagehide',hide);
+    window.addEventListener('pageshow',sync);
+    watchUser(id=>{
+      ready=true;active=Boolean(id);
+      if(!active&&dialog.open){hide();dismiss();return}
+      sync();
+    });
+  }
   const form = document.getElementById('profile-settings');
   if (form) startProfile(form);
   const list = document.getElementById('wlist');
@@ -158,9 +255,9 @@
       const { data, error } = await client.from('legend_wishlist').select('game').eq('user_id', id);
       if (user !== id) return;
       waiting = false;
-      loadFailed = Boolean(error);
-      if (!error) owned = new Set(data.map(row => row.game).filter(game => games.has(game)));
-      status.textContent = error ? localize('Could not load your wishlist. Reload to retry.','Liste yüklenemedi. Sayfayı yenile.') : localize('Saved to your account.','Hesabına kaydedildi.');
+      loadFailed = Boolean(error)||!Array.isArray(data);
+      if (!loadFailed) owned = new Set(data.map(row => row.game).filter(game => games.has(game)));
+      status.textContent = loadFailed ? localize('Could not load your wishlist. Reload to retry.','Liste yüklenemedi. Sayfayı yenile.') : localize('Saved to your account.','Hesabına kaydedildi.');
       render();
     });
     for (const button of buttons) button.addEventListener('click', async () => {
