@@ -3,6 +3,7 @@ https://legendnoobplatform.github.io/games.html
 https://legendnoobplatform.github.io/studio.html
 https://legendnoobplatform.github.io/updates.html
 https://legendnoobplatform.github.io/downloads.html
+https://legendnoobplatform.github.io/deeper-than-us-guide.html
 https://legendnoobplatform.github.io/palm-coast.html
 https://legendnoobplatform.github.io/deeper-than-us.html
 https://legendnoobplatform.github.io/tr.html
@@ -10,5 +11,6 @@ https://legendnoobplatform.github.io/games-tr.html
 https://legendnoobplatform.github.io/studio-tr.html
 https://legendnoobplatform.github.io/updates-tr.html
 https://legendnoobplatform.github.io/downloads-tr.html
+https://legendnoobplatform.github.io/deeper-than-us-guide-tr.html
 https://legendnoobplatform.github.io/palm-coast-tr.html
 https://legendnoobplatform.github.io/deeper-than-us-tr.html

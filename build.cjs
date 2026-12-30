@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const revision='27';
+const revision='28';
+const updatedPages=new Set(['home','games','downloads','updates','deeper-than-us','palm-coast','deeper-than-us-guide']);
+const updatedOn='2026-12-30';
+const deeperScreens=['dtu-kiyikent.jpg','dtu-exploration-map.jpg','dtu-coop-menu.jpg'];
 write('store-version.txt',revision);
 const sitemap = [], catalog=[];
 
@@ -85,6 +88,7 @@ for(const lang of ['en','tr']) {
     if(!hidden){sitemap.push(canonical);catalog.push({key,canonical})}
     const data = {'@context':'https://schema.org','@type':key==='home'?'WebSite':'WebPage',name:key==='home'?'LegendNoob Platform':title,
       description, url:canonical, inLanguage:lang,image:root+'/'+cover,publisher:{'@type':'Organization',name:'LegendNoob Studios',url:root+url('studio')},...schema};
+    const breadcrumb = games.some(game=>game.id===key)||key==='deeper-than-us-guide';
     const altLinks = ['en','tr','x-default'].map(language=>`<link rel="alternate" hreflang="${language}" href="${root+file(key,language)}">`).join('\n  ');
     write(url(key)==='/'?'index.html':url(key).slice(1),`<!doctype html>
 <html lang="${lang}">
@@ -108,7 +112,18 @@ for(const lang of ['en','tr']) {
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${root}/${cover}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${root}/${cover}">
   <script type="application/ld+json">${JSON.stringify(data)}</script>
+  ${breadcrumb?`<script type="application/ld+json">${JSON.stringify({
+    '@context':'https://schema.org','@type':'BreadcrumbList',
+    itemListElement:[
+      {name:nav.games,item:root+url('games')},
+      ...(key==='deeper-than-us-guide'?[{name:'Deeper Than Us',item:root+url('deeper-than-us')}]:[]),
+      {name:key==='deeper-than-us-guide'?t('Player guide','Oyuncu rehberi'):games.find(g=>g.id===key).title,item:canonical}
+    ].map(({name,item},index)=>({'@type':'ListItem',position:index+1,name,item}))
+  })}</script>`:''}
   <link rel="stylesheet" href="/community.css">
   <link rel="stylesheet" href="/platform.css?v=${revision}">
   <link rel="stylesheet" href="/storefront.css?v=${revision}">
@@ -201,18 +216,22 @@ for(const lang of ['en','tr']) {
      ${updateCards}
   </section>`;
   const bio=t('We’re an independent studio working on Palm Coast, an open-world driving game, and Deeper Than Us, a survival game for solo and multiplayer sessions.','Bağımsız oyun stüdyomuzda iki oyun geliştiriyoruz. Palm Coast’ta sahil yollarında sürüşe, Deeper Than Us’ta tek başına veya diğer oyuncularla hayatta kalmaya odaklanıyoruz.');
-  const storeDesc=t('Discover Palm Coast and Deeper Than Us. Download LegendNoob for Windows, find players and manage your wishlist.','Palm Coast ve Deeper Than Us’ı keşfet. Windows için LegendNoob’u indir, arkadaşlarını bul ve istek listeni yönet.');
-  page('home','LegendNoob Studios | Palm Coast &amp; Deeper Than Us',storeDesc,feature+discoverMore,{cover:deep.cover,schema:{alternateName:['LegendNoob Studios','LegendNoob Platform']}});
+  const storeDesc=t('Explore indie PC games from LegendNoob Studios. Play Deeper Than Us, a co-op survival game for Windows, and follow Palm Coast, an open-world driving game.','LegendNoob Studios’un bağımsız PC oyunlarını keşfet. Windows için co-op hayatta kalma oyunu Deeper Than Us’ı oyna, açık dünya sürüş oyunu Palm Coast’u takip et.');
+  const catalogDesc=t('Browse the LegendNoob PC games catalog. See which games are playable, compare genres, and follow release updates for Deeper Than Us and Palm Coast.','LegendNoob PC oyunları kataloğuna göz at. Oynanabilir oyunları, türleri ve Palm Coast ile Deeper Than Us sürüm durumlarını incele.');
+  const guideKey='deeper-than-us-guide';
+  const guideLink=(label=t('Install and play guide','Kurulum ve oynama rehberi'))=>`<a class="more" href="${url(guideKey)}">${label} ${icon('arrow')}</a>`;
+  const guideOnHome=`<div class="quick-guide"><div><p class="eyebrow">Deeper Than Us</p><h2>${t('Your first run in Kıyıkent','Kıyıkent’te ilk oyun')}</h2><p>${t('Install the Windows build, find supplies and start a co-op room with up to four players.','Windows sürümünü kur, erzak topla veya dört kişiye kadar bir co-op odası aç.')}</p></div>${guideLink()}</div>`;
+  page('home',t('LegendNoob Studios | Indie PC Games','LegendNoob Studios | Bağımsız PC Oyunları'),storeDesc,feature+guideOnHome+discoverMore,{cover:deep.cover,schema:{alternateName:['LegendNoob Studios','LegendNoob Platform']}});
   const catalogFilters=`<div class="catalog-tools" data-catalog-filters hidden aria-label="${t('Filter games','Oyunları filtrele')}">
     <button type="button" aria-pressed="true" data-filter="all">${t('All games','Tüm oyunlar')}</button>
     <button type="button" aria-pressed="false" data-filter="playable">${t('Available now','Şimdi oynanabilir')}</button>
     <button type="button" aria-pressed="false" data-filter="development">${t('In development','Geliştiriliyor')}</button>
   </div>`;
-  page('games',nav.games+' | LegendNoob Studios',storeDesc,heading(nav.games,storeDesc)+catalogFilters+grid,
+  page('games',t('PC Game Catalog | LegendNoob Studios','PC Oyunları Kataloğu | LegendNoob Studios'),catalogDesc,heading(nav.games,catalogDesc)+catalogFilters+grid,
     {schema:{'@type':'CollectionPage',mainEntity:{'@type':'ItemList',itemListElement:games.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:root+url(g.id)}))}}});
   page('studio',t('Studio','Stüdyo')+' | LegendNoob Studios',bio,heading('LegendNoob Studios',bio)+grid,
     {schema:{'@type':'AboutPage',mainEntity:{'@type':'Organization',name:'LegendNoob Studios',url:root,sameAs:['https://www.youtube.com/@LegendNoobreall']}}});
-  page('updates',t('Studio Updates | LegendNoob','Stüdyo Güncellemeleri | LegendNoob'),updatesDesc,heading(t('Studio updates','Stüdyo güncellemeleri'),updatesDesc)+updateCards,{section:'home',cover:deep.cover});
+  page('updates',t('Studio Updates | LegendNoob','Stüdyo Güncellemeleri | LegendNoob'),updatesDesc,heading(t('Studio updates','Stüdyo güncellemeleri'),updatesDesc)+updateCards+guideOnHome,{section:'home',cover:deep.cover});
   const libraryDesc=t('See your installed games and playtime.','Oyun indirmelerini ve oynama süreni gör.');
   page('library',t('Your Library | LegendNoob','Kütüphanen | LegendNoob'),libraryDesc,
     heading(t('Your library','Kütüphanen'),libraryDesc)+`<div class="owned-library">
@@ -225,7 +244,7 @@ for(const lang of ['en','tr']) {
         <a class="more" href="${url('wishlist')}">${wish} ${icon('arrow')}</a></div>
       </div>
     </div>`);
-  const downloads=t('Get the LegendNoob desktop app for Windows. Sign in to download the app.','Windows için LegendNoob masaüstü uygulamasını indir. İndirme için oturum açman gerekir.');
+  const downloads=t('Download LegendNoob Desktop for Windows x64. Sign in, install Deeper Than Us, choose a drive, and launch the game from your library.','Windows x64 için LegendNoob Desktop’ı indir. Oturum aç, Deeper Than Us için bir disk seç, oyunu yükle ve kütüphanenden başlat.');
   const gate=(dest,copy)=>`<div class="gate" data-gate hidden><p>${copy}</p><a class="primary" href="${account}&amp;next=${dest}">${icon('account')}${login}</a></div>`;
   const status=`<p class="member-note" data-member-status role="status" aria-live="polite">${t('Checking your session…','Oturum kontrol ediliyor…')}</p>`;
   const desktop=`<section id="desktop">
@@ -242,7 +261,7 @@ for(const lang of ['en','tr']) {
   </section>
   <div class="heading"><h2>${nav.games}</h2><p>${t('Install Deeper Than Us from the desktop library. Palm Coast downloads are paused.','Deeper Than Us’ı masaüstü kütüphanesinden kur. Palm Coast indirmelerine ara verdik.')}</p></div>`;
   page('downloads',t('Download LegendNoob Desktop for Windows','Windows için LegendNoob Desktop indir'),downloads,desktop+
-    `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span class="release-list-meta">${g.status[lang]}${downloadCount(g)}</span>${icon('arrow')}</a>`).join('')}</div>`);
+    `<div class="download-list">${games.map(g=>`<a href="${url(g.id)}"><b>${g.title}</b><span class="release-list-meta">${g.status[lang]}${downloadCount(g)}</span>${icon('arrow')}</a>`).join('')}</div>`+guideOnHome);
   const socialDesc=t('Add friends, send messages and plan your games together.','Arkadaş ekle, mesaj gönder ve oyun için buluşma odası oluştur.');
   const handleInput=(id,label)=>`<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${t('Player name','Oyuncu adı')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" minlength="3" required pattern="[a-zA-Z0-9][a-zA-Z0-9_]{2,23}">`;
   const social=`<section id="friends-page">
@@ -292,13 +311,113 @@ for(const lang of ['en','tr']) {
       <p data-discussion-status class="comment-feedback" role="status"></p>
     </section>`;
   const back = section=>`<a class="back" href="${url(section)}">${icon('left')}${nav[section]}</a>`;
+  const gamePhoto = (src,alt,caption)=>`<figure>
+    <img src="/${src}" alt="${alt}" loading="lazy" width="1120" height="630" decoding="async">
+    <figcaption>${caption}</figcaption>
+  </figure>`;
+  const kiyikentPhoto=gamePhoto(deeperScreens[0],
+    t('First-person view of Kıyıkent at night in Deeper Than Us','Deeper Than Us oyununda gece Kıyıkent sokaklarının birinci şahıs görünümü'),
+    t('Kıyıkent waterfront at night. In-game screenshot.','Kıyıkent sahil yolu, gece. Oyun içi görüntü.'));
+  const mapPhoto=gamePhoto(deeperScreens[1],
+    t('Kıyıkent district map showing the metro, hospital, harbor and market','Metro, hastane, liman ve marketi gösteren Kıyıkent bölge haritası'),
+    t('Open the district map with M and use Q or E to change layers.','M ile bölge haritasını aç, Q veya E ile katman değiştir.'));
+  const coopPhoto=gamePhoto(deeperScreens[2],
+    t('Deeper Than Us multiplayer menu with host and local network options','Deeper Than Us çok oyunculu menüsünde oda kurma ve yerel ağ seçenekleri'),
+    t('The multiplayer menu supports rooms for two to four players.','Çok oyunculu menüsü iki ila dört kişilik odaları destekler.'));
+  const guideTitle=t('How to Play Deeper Than Us | Install, Controls & Co-op','Deeper Than Us Nasıl Oynanır? | Kurulum ve Co-op');
+  const guideDesc=t(
+    'Install Deeper Than Us on Windows, learn the survival controls and host a local network co-op room for up to four players.',
+    'Deeper Than Us’ı Windows’a kur, hayatta kalma kontrollerini öğren ve yerel ağda dört kişiye kadar co-op odası aç.');
+  const guideSteps=`<article class="player-guide">
+    <header class="guide-intro">
+      <a class="back" href="${url(deep.id)}">${icon('left')}Deeper Than Us</a>
+      <h1>${t('How to play Deeper Than Us','Deeper Than Us nasıl oynanır?')}</h1>
+      <p>${guideDesc}</p>
+      <nav class="guide-jumps" aria-label="${t('Guide sections','Rehber bölümleri')}">
+        <a href="#install">${t('Install','Kurulum')}</a><a href="#survive">${t('First run','İlk oyun')}</a>
+        <a href="#controls">${t('Controls','Kontroller')}</a><a href="#coop">${t('Play with friends','Arkadaşlarla oyna')}</a>
+      </nav>
+    </header>
+    <section class="guide-block" id="install">
+      <div>
+        <h2>${t('Install on Windows','Windows’a kur')}</h2>
+        <ol>
+          <li>${t('Sign in on the desktop download page and get LegendNoob Desktop for Windows x64.','Masaüstü indirme sayfasında oturum aç ve Windows x64 için LegendNoob Desktop’ı indir.')}</li>
+          <li>${t('Open the app, sign in, then choose Deeper Than Us in Library.','Uygulamayı açıp oturum aç. Kütüphane’den Deeper Than Us’ı seç.')}</li>
+          <li>${t('Click Download and install. Choose a drive and folder with at least 1.2 GB free.','İndir ve kur’a bas. En az 1,2 GB boş alanı olan bir disk ve klasör seç.')}</li>
+          <li>${t('Wait for the files to be verified, then select Play in your library.','Dosyaların doğrulanması tamamlanınca kütüphaneden Oyna’yı seç.')}</li>
+        </ol>
+        ${gameDownload}
+      </div>
+      ${kiyikentPhoto}
+    </section>
+    <section class="guide-block" id="survive">
+      <div>
+        <h2>${t('Survive your first night in Kıyıkent','Kıyıkent’te ilk geceni atlat')}</h2>
+        <p>${t('New Game starts a free survival run with a pipe, water, canned food and a bandage. The school, island and metro are open from the start. Pick a route and mark a shelter on your map.','Yeni Oyun, bir boru, su, konserve ve sargıyla serbest hayatta kalma modunu başlatır. Okul, ada ve metro baştan erişilebilir. Rotanı seç ve haritanda bir sığınağı işaretle.')}</p>
+        <p>${t('Crouch and stay still to hear nearby footsteps more clearly. In a shelter, press E to rest until morning or Q to rest until evening. Supplies replenish in the morning.','Ayak seslerini daha net duymak için çömel ve hareketsiz kal. Sığınakta E ile sabaha, Q ile akşama kadar dinlen. Toplanabilir malzemeler sabah yenilenir.')}</p>
+      </div>
+      ${mapPhoto}
+    </section>
+    <section class="guide-block" id="controls">
+      <div>
+        <h2>${t('Keyboard controls and saving','Klavye kontrolleri ve kayıt')}</h2>
+        <dl class="guide-controls">
+          <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>${t('Move','Hareket et')}</dd>
+          <dt><kbd>Shift</kbd> / <kbd>Ctrl</kbd></dt><dd>${t('Sprint / crouch','Koş / çömel')}</dd>
+          <dt><kbd>M</kbd> / <kbd>Tab</kbd></dt><dd>${t('Open the map / inventory','Haritayı / çantayı aç')}</dd>
+          <dt><kbd>E</kbd> / <kbd>F</kbd></dt><dd>${t('Interact / toggle the flashlight','Etkileşim / feneri aç veya kapat')}</dd>
+          <dt><kbd>F1</kbd> / <kbd>F5</kbd></dt><dd>${t('Show controls / save','Tuşları göster / kaydet')}</dd>
+        </dl>
+        <p>${t('Continue opens your last solo save. In co-op, the host saves the shared world. Solo and co-op have separate saves.','Devam Et son tek oyunculu kaydını açar. Co-op’ta ortak dünyayı oda sahibi kaydeder. Tek oyunculu ve co-op kayıtları ayrı tutulur.')}</p>
+      </div>
+    </section>
+    <section class="guide-block" id="coop">
+      <div>
+        <h2>${t('Start a co-op room for up to four players','Dört kişiye kadar co-op odası aç')}</h2>
+        <ol>
+          <li>${t('Make sure everyone is on the same game version.','Herkesin aynı oyun sürümünü kullandığından emin olun.')}</li>
+          <li>${t('The host selects Multiplayer (Çok Oyunculu) → Host New Room (Yeni Oda Kur).','Oda sahibi Çok Oyunculu → Yeni Oda Kur’u seçer.')}</li>
+          <li>${t('Players on the same local network select Find LAN Room (Yerel Ağda Oda Bul) and choose the host’s room.','Aynı yerel ağdaki oyuncular Yerel Ağda Oda Bul’u seçip oda sahibinin odasına katılır.')}</li>
+        </ol>
+        <p>${t('The Windows build also supports direct IPv4 invitations when the host is reachable. Use the in-game invite option for this connection.','Windows sürümü, oda sahibine erişilebiliyorsa doğrudan IPv4 davetini de destekler. Bu bağlantı için oyun içindeki davet seçeneğini kullan.')}</p>
+      </div>
+      ${coopPhoto}
+    </section>
+    <p class="guide-footer">${t('Some in-game menu labels appear in Turkish in this build.','Bu sürümde bazı oyun içi menü seçenekleri Türkçe görünür.')}</p>
+  </article>`;
+  page(guideKey,guideTitle,guideDesc,guideSteps,{section:'games',cover:deeperScreens[0],
+    schema:{'@type':'Article',headline:guideTitle,author:{'@type':'Organization',name:'LegendNoob Studios',url:root+url('studio')},dateModified:updatedOn}});
+  gameImages.push({url:root+url(guideKey),images:deeperScreens});
+  const deeperOverview=`<section class="game-overview" aria-labelledby="overview-heading">
+    <div>
+      <h2 id="overview-heading">${t('First-person survival in Kıyıkent','Kıyıkent’te birinci şahıs hayatta kalma')}</h2>
+      <p>${t('Deeper Than Us is an indie survival game set in the coastal city of Kıyıkent. In Chapter 1, explore streets, shelters and metro tunnels, pick up supplies and listen for movement after dark. The open survival mode lets you choose where to start exploring.','Deeper Than Us, sahil kenti Kıyıkent’te geçen bağımsız bir hayatta kalma oyunu. Birinci bölümde sokakları, sığınakları ve metro tünellerini keşfet, erzak topla ve hava karardığında çevrendeki sesleri takip et. Serbest hayatta kalma modunda rotanı sen seçersin.')}</p>
+      <p>${t('Play solo or host a co-op session for up to four players. The Windows build is available through LegendNoob Desktop.','Tek başına oyna veya dört kişiye kadar bir co-op oturumu aç. Windows sürümünü LegendNoob Desktop üzerinden edinebilirsin.')}</p>
+      ${guideLink()}
+    </div>
+    ${kiyikentPhoto}
+  </section>`;
+  const palmOverview=`<section class="game-overview game-overview-text" aria-labelledby="overview-heading">
+    <div>
+      <h2 id="overview-heading">${t('Coastal open-world driving','Sahil kentinde açık dünya sürüşü')}</h2>
+      <p>${t('Palm Coast centers on exploring by car and on foot. Royal St runs through Downtown and leads toward the waterfront. Follow Marina Drive for the coastal route or take the Beacon Key bridge to leave the city center.','Palm Coast’ta şehri arabayla ve yürüyerek keşfedersin. Royal St, Downtown’dan sahile uzanır. Sahil rotası için Marina Drive’ı takip et veya şehir merkezinden çıkmak için Beacon Key Köprüsü’nden geç.')}</p>
+      <p>${t('The game is being reworked. The previous build is paused and a new release date has yet to be announced.','Oyun yeniden geliştiriliyor. Önceki sürümün indirmelerine ara verildi ve yeni yayın tarihi henüz açıklanmadı.')}</p>
+      <a class="more" href="${url('updates')}">${t('Development updates','Geliştirme güncellemeleri')} ${icon('arrow')}</a>
+    </div>
+  </section>`;
   for(const g of games){
-    gameImages.push({url:root+url(g.id),images:[g.cover]});
+    const isDeep=g===deep;
+    const gameTitle=isDeep?t('Deeper Than Us | Co-op Survival Game for Windows','Deeper Than Us | Windows Hayatta Kalma ve Co-op Oyunu'):
+      t('Palm Coast | Open-World Driving Game','Palm Coast | Açık Dünya Sürüş Oyunu');
+    const meta=isDeep?t('Play Deeper Than Us, an indie survival game set in Kıyıkent. Explore solo or with up to four players and download the Windows build through LegendNoob Desktop.','Kıyıkent’te geçen bağımsız hayatta kalma oyunu Deeper Than Us’ı tek başına veya dört kişiye kadar oyna. Windows sürümü LegendNoob Desktop’ta.'):
+      t('Explore Palm Coast, an independent open-world driving game with coastal roads and on-foot exploration. See the current development and download status.','Sahil yollarında sürüş ve yürüyerek keşif sunan bağımsız açık dünya oyunu Palm Coast’u keşfet. Geliştirme ve indirme durumunu gör.');
+    gameImages.push({url:root+url(g.id),images:isDeep?[g.cover,deeperScreens[0]]:[g.cover]});
     const media = `<img class="poster art-only" src="/${g.cover}" alt="${g.title}" width="1280" height="720">`;
 
     const specs=g===deep?t('Windows x64. Allow at least 1.2 GB of free disk space for installation.','Windows x64. Kurulum için en az 1,2 GB boş disk alanı ayır.'):t('Minimum · GTX 1030 or better, 4 GB RAM, 4 GB VRAM, 2 GB SSD','Minimum · GTX 1030 veya üstü, 4 GB RAM, 4 GB VRAM, 2 GB SSD');
     const otherGame=g===deep?coast:deep;
-    page(g.id,g.title+' | LegendNoob Studios',g.about[lang],`${back('games')}
+    page(g.id,gameTitle,meta,`${back('games')}
       <section id="v-${g.id}">
         <div class="row"><h1>${g.title}${g===deep?newBadge:''}</h1><div class="actions">${share}</div></div>
         <div class="detail">
@@ -313,7 +432,7 @@ for(const lang of ['en','tr']) {
           <div id="wishlist-sync-status" role="status"></div></aside>
         </div>
         <details><summary>${t('System requirements','Sistem gereksinimleri')}</summary><p>${specs}</p></details>
-      </section>${discussion(g)}
+      </section>${isDeep?deeperOverview:palmOverview}${discussion(g)}
       <div class="download-list"><a href="${url(otherGame.id)}"><b>${otherGame.title}</b><span>${otherGame.type[lang]}</span>${icon('arrow')}</a></div>`,
       {section:'games',cover:g.cover,schema:{'@type':'VideoGame',name:g.title,genre:g===deep?t('Survival','Hayatta kalma'):g.type[lang],...(g===deep?{gamePlatform:['Windows'],playMode:['https://schema.org/SinglePlayer','https://schema.org/MultiPlayer']}:{})}});
   }
@@ -335,11 +454,12 @@ write('sitemap.txt',sitemap.join('\n'));
 write('catalog.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${catalog.map(({key,canonical})=>{
-  const g=games.find(g=>g.id===key);
+  const images=gameImages.find(page=>page.url===canonical)?.images||[];
   return `  <url>
-    <loc>${xml(canonical)}</loc>
-${['tr','en','x-default'].map(lang=>`    <xhtml:link rel="alternate" hreflang="${lang}" href="${xml(root+file(key,lang))}"/>`).join('\n')}${g?`
-    <image:image><image:loc>${root}/${g.cover}</image:loc></image:image>`:''}
+    <loc>${xml(canonical)}</loc>${updatedPages.has(key)?`
+    <lastmod>${updatedOn}</lastmod>`:''}
+${['tr','en','x-default'].map(lang=>`    <xhtml:link rel="alternate" hreflang="${lang}" href="${xml(root+file(key,lang))}"/>`).join('\n')}${images.map(name=>`
+    <image:image><image:loc>${root}/${name}</image:loc></image:image>`).join('')}
   </url>`;
 }).join('\n')}
 </urlset>`);
