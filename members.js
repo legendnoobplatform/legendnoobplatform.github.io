@@ -141,13 +141,13 @@
     const turn=gen;
     download.disabled=true;say(t('Downloading…','İndiriliyor…'));
     try{
-      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob-2.5.exe');
+      const {data,error}=await client.storage.from('legend-builds').download('LegendNoob-2.6.exe');
       if(error||!data)throw error;
       const digest=await crypto.subtle.digest('SHA-256',await data.arrayBuffer());
       const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-      if(hash!=='8dfaa0d7c63723de6737e8b42ad1230ad42e68ccbd8c2535ae88b70a62dafd43')throw new Error('integrity');
+      if(hash!=='63fcae20bf8fa906d7b63f9376bae4d8aadffc5738d09acd16b2939586e6dc33')throw new Error('integrity');
       if(turn!==gen||!owner)return;
-      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob-2.5.exe';
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='LegendNoob-2.6.exe';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       say(t('File verified. Check your browser downloads.','Dosya doğrulandı. Tarayıcının indirilenlerine bak.'));
     }catch(e){

@@ -60,13 +60,15 @@
     login.hidden=!!signed||!ready;button.hidden=!signed||!ready;
     progress.hidden=!current?.working;progress.value=current?.phase==='install'?100:current?.progress||0;
     button.disabled=!current||!!current.working||!!current.playing;
-    button.textContent=current?.installed?t('Play','Oyna'):t('Download and install','İndir ve kur');
-    let label=t('About 454 MiB · Windows x64','Yaklaşık 454 MiB · Windows x64');
+    button.textContent=current?.update?t('Update','Güncelle'):current?.installed?t('Play','Oyna'):t('Download and install','İndir ve kur');
+    const old=view.querySelector('[data-previous]');
+    old.hidden=!signed||!current?.update||current.working||current.playing;
+    let label=t('Pier update · 460 MiB · Windows x64','İskele güncellemesi · 460 MiB · Windows x64');
     if(!ready)label=t('Checking sign-in…','Oturum kontrol ediliyor…');
     if(current?.phase==='download')label=t('Downloading','İndiriliyor')+' · '+current.progress+'%';
     if(current?.phase==='install')label=t('Verifying and installing…','Doğrulanıyor ve kuruluyor…');
     if(current?.phase==='playing')label=t('Playing','Oynanıyor');
-    if(current?.installed&&!current?.playing)label=t('Installed','Kurulu');
+    if(current?.installed&&!current.playing&&!current.working&&!current.update)label=t('Installed · Pier update','Kurulu · İskele güncellemesi');
     status.textContent=current?.error||label;
   }
   if(bridge){
@@ -79,16 +81,24 @@
       const status=document.createElement('p');status.dataset.platformStatus='';status.setAttribute('aria-live','polite');
       const progress=document.createElement('progress');progress.max=100;progress.hidden=true;progress.setAttribute('aria-label',t('Game download progress','Oyun indirme ilerlemesi'));
       const btn=document.createElement('button');btn.type='button';btn.className='primary';btn.hidden=true;
+      const old=document.createElement('button');old.type='button';old.className='secondary';old.hidden=true;old.dataset.previous='';
+      old.textContent=t('Play previous build','Önceki sürümü oyna');
+      old.onclick=()=>{if(signed&&current?.update&&!current.working&&!current.playing)send('play')};
       const log=document.createElement('a');log.className='primary';log.href='/account.html?lang='+document.documentElement.lang+'&next=games';log.hidden=true;log.textContent=t('Sign in to install','Kurmak için oturum aç');
       btn.onclick=async()=>{
         if(!signed||!current)return;
-        if(current.installed){send('play');return}
+        if(current.installed&&!current.update){send('play');return}
+        const user=signed.user.id,action=current.update?'update':'download';
         btn.disabled=true;
-        const {data,error}=await db.auth.getSession();
-        if(error||!data.session){render();return;}
-        send('download',data.session.access_token);render();
+        try{
+          const {data,error}=await db.auth.getSession();
+          if(error||!data.session||signed?.user.id!==user||data.session.user.id!==user)throw Error('session');
+          send(action,data.session.access_token);render();
+        }catch{
+          render();status.textContent=t('Sign in again and retry.','Yeniden oturum açıp tekrar dene.');
+        }
       };
-      view.append(title,status,progress,btn,log);
+      view.append(title,status,progress,btn,old,log);
       if(library){const heading=target.querySelector('.heading');if(heading)heading.after(view);else target.prepend(view)}
       else target.prepend(view);
     }

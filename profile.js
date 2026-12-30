@@ -24,12 +24,12 @@
     location.replace(url.href);
   }
   if(isSite&&legacy()){
-    reloadStore('29');
+    reloadStore('30');
     return;
   }
   if(isSite&&page){
     window.addEventListener('pageshow',async event=>{
-      if(legacy()){reloadStore('29');return}
+      if(legacy()){reloadStore('30');return}
       if(!event.persisted&&performance.getEntriesByType?.('navigation')[0]?.type!=='back_forward')return;
       // A restored history entry may predate the current deployment.
       try{

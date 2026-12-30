@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = 'https://legendnoobplatform.github.io';
 const write = (name, body) => fs.writeFileSync(path.join(__dirname,name), body.trim().replace(/[ \t]+$/gm, '') + '\n');
-const revision='29';
+const revision='30';
 const updatedPages=new Set(['home','games','downloads','updates','deeper-than-us','palm-coast','deeper-than-us-guide','kiyikent-map']);
 const updatedOn='2026-12-30';
 const deeperScreens=['dtu-kiyikent.jpg','dtu-exploration-map.jpg','dtu-coop-menu.jpg'];
@@ -20,9 +20,9 @@ const games = [
    tags:['open','drive','adventure','araba','otomobil','sahil','coast','açık dünya','şehir','car'],
    about:two('Drive down Royal St through Downtown, cruise along Marina Drive at sunset and cross the Beacon Key bridge. Step out of your car to explore the waterfront on foot. Downloads are paused while we rework Palm Coast.','Downtown’da Royal St boyunca sür, gün batımında Marina Drive’ı keşfet ve Beacon Key Köprüsü’nü geç. Arabadan inip sahili yürüyerek gez. Palm Coast yenilenirken indirmelere ara verdik.')},
   {id:'deeper-than-us', key:'dtu', title:'Deeper Than Us: Chapter 1', cover:'dtu.jpeg',
-   type:two('Survival · Windows','Hayatta kalma · Windows'), status:two('Playable build · 0.6.0','Oynanabilir sürüm · 0.6.0'),
+   type:two('Survival · Windows','Hayatta kalma · Windows'), status:two('Pier update · 0.6.0','İskele güncellemesi · 0.6.0'),
    tags:['survival','single','multiplayer','çok oyunculu','hayatta kalma','atmospheric','dtu','co-op','coop','co op','lan','4 kişilik','tek oyunculu','kiyikent','pc','fps'], platforms:true,
-   about:two('Explore a city on the edge of collapse in the first playable Deeper Than Us build. Install for Windows from the LegendNoob Desktop library.','Deeper Than Us’ın ilk oynanabilir sürümünde çöküşün eşiğindeki şehri keşfet. Windows için LegendNoob Desktop kütüphanesinden yükle.')},
+   about:two('Follow the yellow arrows from the pier to the hospital roof. Run along walls, jump the gaps and listen for hunters after dark. Play solo or over LAN with up to four players.','İskeleden hastane çatısına kadar sarı okları takip et. Duvarlarda koş, boşlukları aş ve hava kararınca avcıların sesine kulak ver. Tek başına ya da yerel ağda dört kişiye kadar oyna.')},
 ];
 const paths = {
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6', compass:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0Zm-6-4-3 6-6 3 3-6Z', download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -180,7 +180,7 @@ for(const lang of ['en','tr']) {
       <div class="info">
         <p class="eyebrow">${newBadge} ${t('Chapter 1 · Windows','Bölüm 1 · Windows')}</p>
         <h2><a href="${url(deep.id)}">Deeper Than Us</a></h2>
-        <p>${t('Night falls over Kıyıkent. Search the market for supplies, mark a shelter and get your crew there before dark.','Kıyıkent’te hava kararıyor. Markette erzak ara, bir sığınak işaretle ve gece çökmeden ekibini oraya ulaştır.')}</p>
+        <p>${t('The pier route is open. Follow the yellow arrows across Kıyıkent’s rooftops before the night hunt begins.','İskele parkuru açıldı. Gece avı başlamadan sarı okları takip ederek Kıyıkent’in çatılarına çık.')}</p>
         ${strip}
         <div class="tags"><span>${t('Survival','Hayatta kalma')}</span><span>${t('Solo','Tek oyunculu')}</span><span>Co-op · 2–4</span></div>
         <div class="featured-download-count">${downloadCount(deep)}</div>
@@ -212,8 +212,8 @@ for(const lang of ['en','tr']) {
   const updatesDesc=t('Release notes and development updates from LegendNoob Studios.','LegendNoob Studios’tan sürüm notları ve geliştirme haberleri.');
   const releaseNotes=[
     {game:deep,label:t('Windows build · 0.6.0','Windows sürümü · 0.6.0'),
-      title:t('Deeper Than Us opens its first chapter','Deeper Than Us ilk bölümünü açıyor'),
-      body:t('Explore the city, play solo or join a group. Install the Windows build from LegendNoob Desktop. The library shows installation progress and keeps track of completed downloads and playtime.','Şehri keşfet, tek başına oyna ya da bir gruba katıl. Windows sürümünü LegendNoob Desktop’tan yükle. Kütüphane kurulum ilerlemesini, tamamlanan indirmeleri ve oynama süresini gösterir.'),
+      title:t('Deeper Than Us · The Pier','Deeper Than Us · İskele'),
+      body:t('Turn left at the first junction and look for the blue double arrow on your map. Press F1, then Q to learn wall runs and sliding jumps. For LAN play, everyone needs the Pier update.','İlk kavşaktan sola dön ve haritadaki açık mavi çift oku bul. Duvar koşusu ve kayarak sıçrama için F1’e, ardından Q’ya bas. Yerel ağda herkes İskele güncellemesini kurmalı.'),
       target:url(deep.id)},
     {game:coast,label:t('In development','Geliştirme aşamasında'),
       title:t('Palm Coast is being rebuilt','Palm Coast yeniden geliştiriliyor'),
@@ -264,9 +264,9 @@ for(const lang of ['en','tr']) {
   const desktop=`<section id="desktop">
     <div class="desktop-art"><img src="/logo.webp" alt="LegendNoob Studios"></div>
     <div class="product">
-      <p class="eyebrow">Windows x64 · 2.5 · WebView2</p>
+      <p class="eyebrow">Windows x64 · 2.6 · WebView2</p>
       <h1>LegendNoob Desktop</h1>
-      <p>${t('Install Deeper Than Us, manage your library and stay in touch with friends.','Deeper Than Us’ı kur, kütüphaneni yönet ve arkadaşlarınla iletişimde kal.')}</p>
+      <p>${t('Open Desktop 2.6 and select Deeper Than Us in Library. Choose Update if the game is already installed, or Download and install for your first game.','Desktop 2.6’da Kütüphane’den Deeper Than Us’ı seç. Oyun kuruluysa Güncelle’ye, ilk kez kuruyorsan İndir ve kur’a bas.')}</p>
       ${gate('downloads',t('Sign in to download the Windows app.','Uygulamayı indirmek için oturum aç.'))}
       <button id="download" class="primary" disabled hidden>${icon('download')}${t('Download for Windows','Windows için indir')}</button>
       <div data-set-desktop hidden><p>${t('Signed in with Google? Set a password for Desktop so you can sign in without waiting for email.','Google ile mi girdin? E-posta beklemeden uygulamaya girmek için bir şifre belirle.')}</p><a class="more" href="${account}#password-settings">${t('Set desktop password','Masaüstü şifresi belirle')} ${icon('arrow')}</a></div>
@@ -359,7 +359,7 @@ for(const lang of ['en','tr']) {
         <ol>
           <li>${t('Sign in on the desktop download page and get LegendNoob Desktop for Windows x64.','Masaüstü indirme sayfasında oturum aç ve Windows x64 için LegendNoob Desktop’ı indir.')}</li>
           <li>${t('Open the app, sign in, then choose Deeper Than Us in Library.','Uygulamayı açıp oturum aç. Kütüphane’den Deeper Than Us’ı seç.')}</li>
-          <li>${t('Click Download and install. Choose a drive and folder with at least 1.2 GB free.','İndir ve kur’a bas. En az 1,2 GB boş alanı olan bir disk ve klasör seç.')}</li>
+          <li>${t('Choose Update or Download and install in Desktop 2.6. Select a drive and folder with at least 1.2 GB free.','Desktop 2.6’da Güncelle veya İndir ve kur’a bas. En az 1,2 GB boş alanı olan bir disk ve klasör seç.')}</li>
           <li>${t('Wait for the files to be verified, then select Play in your library.','Dosyaların doğrulanması tamamlanınca kütüphaneden Oyna’yı seç.')}</li>
         </ol>
         ${gameDownload}
@@ -378,6 +378,8 @@ for(const lang of ['en','tr']) {
       <div>
         <h2>${t('Keyboard controls and saving','Klavye kontrolleri ve kayıt')}</h2>
         <dl class="guide-controls">
+          <dt><kbd>F1</kbd> → <kbd>Q</kbd></dt><dd>${t('Watch the pier parkour guide','İskele parkuru rehberini izle')}</dd>
+          <dt><kbd>V</kbd> / <kbd>H</kbd></dt><dd>${t('Listen for hunters / use first aid','Avcıları dinle / ilk yardım kullan')}</dd>
           <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>${t('Move','Hareket et')}</dd>
           <dt><kbd>Shift</kbd> / <kbd>Ctrl</kbd></dt><dd>${t('Sprint / crouch','Koş / çömel')}</dd>
           <dt><kbd>M</kbd> / <kbd>Tab</kbd></dt><dd>${t('Open the map / inventory','Haritayı / çantayı aç')}</dd>
@@ -482,7 +484,7 @@ for(const lang of ['en','tr']) {
           <div>${media}</div>
           <aside><p class="eyebrow">${g.type[lang]}</p><h2>${g.status[lang]}</h2>
           <p>${g.about[lang]}</p>
-          ${g===deep?`${gameDownload}<p>Windows x64 · 454 MiB</p>
+          ${g===deep?`${gameDownload}<p>Windows x64 · 460 MiB · Desktop 2.6</p>
             <p class="game-license">© 2026 LegendNoob Studios. All rights reserved.</p>`:''}
           <p>${downloadCount(g)}</p>
           <a class="secondary room-link" href="${url('friends')}?game=${g.id}">${t('Invite a friend','Arkadaşını davet et')}</a>
