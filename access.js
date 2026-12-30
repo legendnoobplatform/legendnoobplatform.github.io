@@ -38,7 +38,7 @@
     link.href=currentPath(k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html');
     if(embedded)link.target='_top';
   }
-  const allowed=new Set(['friends','downloads','games']);
+  const allowed=new Set(['friends','downloads','games','palm-coast','deeper-than-us','library']);
   let next=params.get('next');
   if(returned && !next){try{next=sessionStorage.getItem('ln.destination')}catch{}}
   if(!allowed.has(next)) next=null;
@@ -53,7 +53,7 @@
   const callback='https://legendnoobplatform.github.io/account.html';
   const verify=el('#verify'),otp=el('#otp'),request=el('#request-code'),resend=el('#resend');
   const pwForm=el('#set-password'),pwResult=el('#password-result');
-  let pending=null,lockedUntil=0,verifyingRecovery=false;
+  let pending=null,lockedUntil=0,requestUntil=0,verifyingRecovery=false;
   let signed=false,recovering=false,busy=false,signup=false,initialized=false;
   const message=(text='',error=false)=>{note.textContent=text;note.toggleAttribute('data-error',error)};
   const problem=t('Unable to connect. Please try again.','Bağlantı kurulamadı. Yeniden dene.');
@@ -143,6 +143,9 @@
   }
 
   function clock(){
+    const waiting=Math.max(0,Math.ceil((requestUntil-Date.now())/1000));
+    request.disabled=busy||waiting>0;
+    request.textContent=t('Continue with email code','E-posta koduyla devam et')+(waiting?' ('+waiting+' s)':'');
     if(!pending)return;
     const seconds=Math.max(0,Math.ceil((lockedUntil-Date.now())/1000));
     resend.disabled=busy||seconds>0;
@@ -159,11 +162,16 @@
   async function issue(email,type){
     const {error}=type==='recovery'?await auth.resetPasswordForEmail(email,{redirectTo:callback})
       :type==='signup'?await auth.resend({type:'signup',email,options:{emailRedirectTo:callback}})
-      :await auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:callback}});
+      :await auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:callback}});
     if(error){
-      if(error.status===429&&pending)lockedUntil=Date.now()+60000;
+      if(error.status===429){
+        const after=Number(error.message?.match(/(?:after|in)\s+(\d+)\s*second/i)?.[1])||60;
+        requestUntil=Date.now()+Math.min(120,Math.max(1,after))*1000;
+        if(pending)lockedUntil=requestUntil;
+      }
       throw error;
     }
+    requestUntil=Date.now()+60000;
     ask(email,type);
   }
   function start(type){
@@ -171,7 +179,7 @@
     if(!field.reportValidity())return;
     run(()=>issue(field.value.trim(),type));
   }
-  request.onclick=()=>start('email');
+  request.onclick=()=>{if(Date.now()>=requestUntil)start('email')};
   reset.onclick=()=>start('recovery');
   resend.onclick=()=>{if(pending&&Date.now()>=lockedUntil)run(()=>issue(pending.email,pending.type))};
   el('#change').onclick=()=>{if(busy)return;el('#email').value=pending.email;pending=null;verify.reset();render();message();el('#email').focus()};

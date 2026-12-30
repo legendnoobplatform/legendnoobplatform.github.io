@@ -20,6 +20,17 @@
     hits.querySelector('p').hidden = any;
     hits.hidden = false;
   }
+  const filters=document.querySelector('[data-catalog-filters]');
+  if(filters){
+    filters.hidden=false;
+    filters.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-filter]');
+      if(!button)return;
+      const selected=button.dataset.filter;
+      for(const control of filters.querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===button));
+      for(const game of document.querySelectorAll('[data-release-state]'))game.hidden=selected!=='all'&&game.dataset.releaseState!==selected;
+    });
+  }
   input.addEventListener('input', search);
   input.addEventListener('focus', search);
   input.addEventListener('click', search);

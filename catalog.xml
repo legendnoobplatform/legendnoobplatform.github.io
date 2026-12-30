@@ -19,6 +19,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/studio.html"/>
   </url>
   <url>
+    <loc>https://legendnoobplatform.github.io/updates.html</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/updates-tr.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/updates.html"/>
+  </url>
+  <url>
     <loc>https://legendnoobplatform.github.io/downloads.html</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/downloads-tr.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/downloads.html"/>
@@ -55,6 +61,12 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/studio-tr.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/studio.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/studio.html"/>
+  </url>
+  <url>
+    <loc>https://legendnoobplatform.github.io/updates-tr.html</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/updates-tr.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/updates.html"/>
   </url>
   <url>
     <loc>https://legendnoobplatform.github.io/downloads-tr.html</loc>

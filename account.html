@@ -7,14 +7,16 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
   <title>Account | LegendNoob Studios</title>
   <link rel="icon" href="/icon.png">
-  <link rel="stylesheet" href="/platform.css?v=25">
-  <link rel="stylesheet" href="/access.css?v=25">
-  <script defer src="/community.bundle.js?v=25"></script>
-  <script defer src="/access.js?v=25"></script>
-  <script defer src="/profile.js?v=25"></script>
-  <script defer src="/release.js?v=25"></script>
+  <link rel="stylesheet" href="/platform.css?v=27">
+  <link rel="stylesheet" href="/access.css?v=27">
+  <link rel="stylesheet" href="/storefront.css?v=27">
+  <script defer src="/community.bundle.js?v=27"></script>
+  <script defer src="/access.js?v=27"></script>
+  <script defer src="/profile.js?v=27"></script>
+  <script defer src="/release.js?v=27"></script>
+  <script defer src="/discussion.js?v=27"></script>
 </head>
-<body class="signin" data-store-rev="25">
+<body data-surface="web" class="signin" data-store-rev="27">
 <header><div class="wrap nav"><a class="brand" data-path="home" href="/"><img src="/logo.webp" width="174" height="52" alt="LegendNoob Studios"></a>
 <a class="more" data-path="games" href="/games.html" data-tr="Oyunlar">Games</a>
 <a id="lang" class="more" href="/account.html?lang=tr">TR</a></div></header>
@@ -29,8 +31,8 @@
       <div class="split" data-tr="veya e-posta ile">or with email</div>
       <label for="email" data-tr="E-posta adresi">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required>
-      <button type="button" class="secondary" id="request-code" data-tr="E-posta ile giriş kodu iste">Request email code</button>
-      <small id="code-help" data-tr="Kayıtlı adresini kullan. Google ile kaydolduysan web profilinden uygulama için şifre de belirleyebilirsin.">Use your registered address. Google users can also set a password in their web profile.</small>
+      <button type="button" class="secondary" id="request-code" data-tr="E-posta koduyla devam et">Continue with email code</button>
+      <small id="code-help" data-tr="Yeni bir adres kullanırsan kodu doğruladığında hesabın oluşturulur.">For a new address, verify the code to create your account.</small>
       <label for="password" data-tr="Şifre">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
       <small id="hint" hidden data-tr="Şifren en az 12 karakter olmalı.">Use 12 or more characters.</small>
@@ -46,7 +48,7 @@
     <button class="primary" data-tr="Kodu doğrula">Verify code</button>
     <div class="alt"><button id="resend" type="button" data-tr="Tekrar gönder">Resend code</button>
     <button id="change" type="button" data-tr="Geri dön">Go back</button></div>
-    <small data-tr="En son gelen kodu kullan. Spam klasörünü kontrol et. Kod gelmediyse süre dolunca yeniden iste.">Use the newest code. Check spam. If needed, request another code after the timer ends.</small>
+    <small data-tr="Gelen Kutusu ve Spam’i kontrol et. En son kodu kullan. Kod gelmezse süre dolunca yeniden iste veya giriş seçeneklerine dön.">Check Inbox and Spam. Use the newest code. If the email does not arrive, wait for the timer or return to another sign-in method.</small>
   </form>
   <section data-recovery hidden>
     <h2 data-tr="Şifreni yenile">Reset password</h2>
@@ -55,6 +57,7 @@
     <button class="primary" data-tr="Yeni şifreyi kaydet">Save new password</button></form>
   </section>
   <section data-signed-in hidden>
+    <p class="profile-owner" data-owner-badge hidden><strong>LegendNoob Studios</strong> <span class="owner-badge">Owner</span></p>
     <details id="password-settings">
       <summary data-tr="Giriş ve masaüstü şifresi">Sign-in and desktop password</summary>
       <p id="account-email"></p>

@@ -9,7 +9,7 @@
     navigator.serviceWorker.register('/store-worker.js',{updateViaCache:'none'}).catch(()=>{});
   }
   const tr=document.documentElement.lang==='tr';
-  const pages=new Set(['home','games','friends','downloads','wishlist','studio','deeper-than-us','palm-coast']);
+  const pages=new Set(['home','games','friends','downloads','wishlist','studio','library','updates','deeper-than-us','palm-coast']);
   const page=document.body.dataset.page;
   const legacy=()=>!!page&&(!pages.has(page)||!revision||
     [...document.querySelectorAll('#hits a')].some(a=>!/^\/(?:palm-coast|deeper-than-us)(?:-tr)?\.html$/.test(a.pathname)));
@@ -24,12 +24,12 @@
     location.replace(url.href);
   }
   if(isSite&&legacy()){
-    reloadStore('23');
+    reloadStore('27');
     return;
   }
   if(isSite&&page){
     window.addEventListener('pageshow',async event=>{
-      if(legacy()){reloadStore('23');return}
+      if(legacy()){reloadStore('27');return}
       if(!event.persisted&&performance.getEntriesByType?.('navigation')[0]?.type!=='back_forward')return;
       // A restored history entry may predate the current deployment.
       try{

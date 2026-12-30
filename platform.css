@@ -585,13 +585,7 @@ html:has(.profile-overlay[open]){overflow:hidden;scrollbar-gutter:stable}
 .new-release{display:inline-block;color:#071c26;background:#8ef9bd;font-size:.68rem;font-weight:900;letter-spacing:.08em;vertical-align:middle;padding:4px 8px;border-radius:4px;margin-left:7px}
 .game-license,.download-metric,.library-summary{color:#a9bdd3;font-size:.86rem}
 .game-release-link{margin:10px 0}
-.release-comments{padding:20px 0}
-.release-comments article{padding:12px 0;border-bottom:1px solid #33465c}
-.release-comments article p{white-space:pre-wrap;overflow-wrap:anywhere}
-.release-comments .stars{color:#ffc66b;margin-left:12px}
-.release-comments textarea{width:100%;min-height:90px;color:#eef5ff;background:#101e32;border:1px solid #3e526c;border-radius:5px;padding:10px;font:inherit}
-.release-comments select{color:#ffe1a8;background:#132337;border:1px solid #435b74;border-radius:5px;padding:7px;margin:6px 0 12px}
-.release-comments form p,.library-summary p{margin:6px 0}
+.library-summary p{margin:6px 0}
 .library-download{background:#192c42;border:1px solid #395674;border-radius:8px;padding:18px;margin-bottom:20px}
 .library-download h2{font-size:1.25rem}
 .library-download progress{width:min(100%,520px);accent-color:#60d3ff}
@@ -600,3 +594,30 @@ html:has(.profile-overlay[open]){overflow:hidden;scrollbar-gutter:stable}
 .download-metric strong{font-variant-numeric:tabular-nums;color:#d9edff}
 .summary .download-metric,.release-list-meta .download-metric{display:block;margin-top:3px;color:#b8cee3;font-size:.81rem}
 .featured-download-count{min-height:1.35rem}
+
+.discussion{margin-top:32px;padding:clamp(16px,3vw,25px);border:1px solid #344e67;border-radius:8px;background:#15273c;color:#e2f0fa}
+.discussion h2{margin:0 0 12px}
+.comment-items{display:grid;gap:10px}
+.comment-card{min-width:0;background:#112034;border:1px solid #2b435d;border-radius:7px;padding:13px 15px}
+.comment-header,.comment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px}
+.comment-header time{font-size:.78rem;color:#a9bfd1}
+.comment-author{overflow-wrap:anywhere}
+.owner-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:.70rem;line-height:1.45;font-weight:750;letter-spacing:.01em;background:#f7d585;color:#241805;vertical-align:middle}
+.comment-stars{color:#ffcf73;letter-spacing:.08em}
+.comment-text{margin:7px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-actions{gap:5px}
+.comment-action{padding:5px 9px;background:#233a55;border:1px solid #3f607c;border-radius:4px;color:#dceefd;font:inherit;font-size:.81rem;cursor:pointer}
+.comment-action:hover,.comment-action:focus-visible{background:#345475}
+.comment-action[aria-pressed=true]{color:#ffd7e7;border-color:#a9557b;background:#543147}
+.comment-action:disabled{opacity:.65;cursor:default}
+.comment-feedback{font-size:.86rem;color:#b5cce4;margin:6px 0;overflow-wrap:anywhere}
+.comment-feedback:empty{display:none}
+.comment-replies{margin:10px 0 0 7px;padding-left:10px;border-left:2px solid #415b74}
+.comment-card.is-reply{background:#162b42}
+.discussion form{margin:12px 0}
+.discussion textarea{display:block;box-sizing:border-box;width:100%;margin:4px 0 9px;padding:10px;color:#e9f6ff;background:#0e1d2e;border:1px solid #456480;border-radius:5px;resize:vertical;font:inherit}
+.discussion select{display:block;margin:4px 0 8px;color:#ffe4ac;background:#14273d;border:1px solid #456480;border-radius:5px;padding:6px 8px;font:inherit}
+.discussion form>.primary,.comment-actions>.primary,.comment-actions>.secondary{font-size:.85rem;min-height:32px;padding:6px 10px}
+.discussion :focus-visible{outline:2px solid #80caff;outline-offset:2px}
+.discussion>div>.secondary,.comment-replies>.secondary{margin-top:8px}
+.profile-owner{margin:4px 0 12px}
