@@ -7,16 +7,16 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yntpngkwcvvnnrpprwhg.supabase.co; base-uri 'none'; form-action 'none'">
   <title>Account | LegendNoob Studios</title>
   <link rel="icon" href="/icon.png">
-  <link rel="stylesheet" href="/platform.css?v=28">
-  <link rel="stylesheet" href="/access.css?v=28">
-  <link rel="stylesheet" href="/storefront.css?v=28">
-  <script defer src="/community.bundle.js?v=28"></script>
-  <script defer src="/access.js?v=28"></script>
-  <script defer src="/profile.js?v=28"></script>
-  <script defer src="/release.js?v=28"></script>
-  <script defer src="/discussion.js?v=28"></script>
+  <link rel="stylesheet" href="/platform.css?v=29">
+  <link rel="stylesheet" href="/access.css?v=29">
+  <link rel="stylesheet" href="/storefront.css?v=29">
+  <script defer src="/community.bundle.js?v=29"></script>
+  <script defer src="/access.js?v=29"></script>
+  <script defer src="/profile.js?v=29"></script>
+  <script defer src="/release.js?v=29"></script>
+  <script defer src="/discussion.js?v=29"></script>
 </head>
-<body data-surface="web" class="signin" data-store-rev="28">
+<body data-surface="web" class="signin" data-store-rev="29">
 <header><div class="wrap nav"><a class="brand" data-path="home" href="/"><img src="/logo.webp" width="174" height="52" alt="LegendNoob Studios"></a>
 <a class="more" data-path="games" href="/games.html" data-tr="Oyunlar">Games</a>
 <a id="lang" class="more" href="/account.html?lang=tr">TR</a></div></header>
@@ -31,14 +31,18 @@
       <div class="split" data-tr="veya e-posta ile">or with email</div>
       <label for="email" data-tr="E-posta adresi">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required>
-      <button type="button" class="secondary" id="request-code" data-tr="E-posta koduyla devam et">Continue with email code</button>
-      <small id="code-help" data-tr="Yeni bir adres kullanırsan kodu doğruladığında hesabın oluşturulur.">For a new address, verify the code to create your account.</small>
       <label for="password" data-tr="Şifre">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
       <small id="hint" hidden data-tr="Şifren en az 12 karakter olmalı.">Use 12 or more characters.</small>
       <button class="primary" type="submit" id="submit" data-tr="Oturum aç">Sign in</button>
       <div class="alt"><button type="button" data-reset data-tr="Şifremi unuttum">Forgot password?</button>
       <button type="button" id="mode" data-tr="Hesap oluştur">Create account</button></div>
+      <div id="code-help">
+        <button type="button" class="secondary" id="request-code" data-tr="E-posta kodu gönder">Send email code</button>
+        <div class="alt"><button type="button" id="have-code" data-tr="Giriş kodum var">I have a sign-in code</button>
+        <button type="button" id="have-recovery" data-tr="Şifre yenileme kodum var">I have a reset code</button></div>
+        <small data-tr="Şifresiz giriş için e-postan yeterli. Yeni adresler doğrulandıktan sonra kaydedilir.">Use your email to sign in without a password. New addresses are registered after verification.</small>
+      </div>
     </fieldset>
   </form>
   <form id="verify" method="post" hidden>
@@ -48,7 +52,7 @@
     <button class="primary" data-tr="Kodu doğrula">Verify code</button>
     <div class="alt"><button id="resend" type="button" data-tr="Tekrar gönder">Resend code</button>
     <button id="change" type="button" data-tr="Geri dön">Go back</button></div>
-    <small data-tr="Gelen Kutusu ve Spam’i kontrol et. En son kodu kullan. Kod gelmezse süre dolunca yeniden iste veya giriş seçeneklerine dön.">Check Inbox and Spam. Use the newest code. If the email does not arrive, wait for the timer or return to another sign-in method.</small>
+    <small data-tr="Gelen kutunda ve spam klasöründe LegendNoob’u ara. Yalnızca en son gelen kodu kullan. Adres yanlışsa geri dönüp düzelt.">Search your inbox and spam folder for LegendNoob. Use the latest code. Go back to correct the address if needed.</small>
   </form>
   <section data-recovery hidden>
     <h2 data-tr="Şifreni yenile">Reset password</h2>

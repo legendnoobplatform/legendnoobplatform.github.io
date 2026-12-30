@@ -38,13 +38,13 @@
     link.href=currentPath(k==='home'?t('/','/tr.html'):'/'+k+t('','-tr')+'.html');
     if(embedded)link.target='_top';
   }
-  const allowed=new Set(['friends','downloads','games','palm-coast','deeper-than-us','library']);
-  let next=params.get('next');
+  const allowed=new Set(['friends','downloads','games','palm-coast','deeper-than-us','library','password-settings']);
+  let next=location.hash==='#password-settings'?'password-settings':params.get('next');
   if(returned && !next){try{next=sessionStorage.getItem('ln.destination')}catch{}}
   if(!allowed.has(next)) next=null;
   try{sessionStorage.removeItem('ln.destination')}catch{}
   const languageLink=el('#lang');
-  languageLink.href='/account.html?lang='+t('tr','en')+(next?'&next='+next:'');
+  languageLink.href='/account.html?lang='+t('tr','en')+(next?'&next='+next:'')+location.hash;
   languageLink.textContent=t('TR','EN');
   const note=el('#note'),access=el('[data-access]'),fields=el('fieldset');
   const signedIn=el('[data-signed-in]'),recovery=el('[data-recovery]'),reset=el('[data-reset]');
@@ -54,6 +54,25 @@
   const verify=el('#verify'),otp=el('#otp'),request=el('#request-code'),resend=el('#resend');
   const pwForm=el('#set-password'),pwResult=el('#password-result');
   let pending=null,lockedUntil=0,requestUntil=0,verifyingRecovery=false;
+  const pendingKey='legend.pending-code.1';
+  const forget=()=>{try{sessionStorage.removeItem(pendingKey)}catch{}};
+  function remember(){
+    if(!pending)return;
+    try{sessionStorage.setItem(pendingKey,JSON.stringify({...pending,lockedUntil,next}))}catch{}
+  }
+  function restore(){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(pendingKey));
+      if(!data)return;
+      if(!['email','signup','recovery'].includes(data.type)||typeof data.email!=='string'||data.email.length>320||
+        !Number.isFinite(data.started)||data.started>Date.now()||Date.now()-data.started>900000||
+        !Number.isFinite(data.lockedUntil)||data.lockedUntil>Date.now()+120000||data.next!==next){forget();return}
+      pending={type:data.type,email:data.email,started:data.started};
+      el('#destination').textContent=data.email;
+      requestUntil=lockedUntil=data.lockedUntil;
+      message(t('Enter the most recent code.','En son gelen kodu gir.'));
+    }catch{forget()}
+  }
   let signed=false,recovering=false,busy=false,signup=false,initialized=false;
   const message=(text='',error=false)=>{note.textContent=text;note.toggleAttribute('data-error',error)};
   const problem=t('Unable to connect. Please try again.','Bağlantı kurulamadı. Yeniden dene.');
@@ -68,7 +87,11 @@
     verify.querySelectorAll('button,input').forEach(b=>b.disabled=busy);
     pwForm.querySelectorAll('button,input').forEach(b=>b.disabled=busy||!signed);
     request.hidden=el('#code-help').hidden=signup;
-    if(google)google.hidden=signup;
+    if(google){
+      google.hidden=signup&&!pending;
+      if(pending)verify.append(google);
+      else if(google.parentElement!==fields)fields.prepend(google);
+    }
     if(el('.split'))el('.split').hidden=signup;
     clock();
     signedIn.hidden=!signed||recovering;
@@ -117,10 +140,12 @@
     }
     if(event==='PASSWORD_RECOVERY'||(signed&&verifyingRecovery)) recovering=true;
     el('#account-email').textContent=session?.user?.email||'';
-    if(signed&&(first||event==='SIGNED_IN')&&location.hash==='#password-settings')el('#password-settings').open=true;
-    if(signed){pending=null;verify.reset();access.reset();signup=false}
+    if(signed&&!recovering&&(first||event==='SIGNED_IN')&&next==='password-settings'){
+      el('#password-settings').open=true;next=null;
+    }
+    if(signed){forget();pending=null;requestUntil=lockedUntil=0;verify.reset();access.reset();signup=false}
     if(event==='SIGNED_OUT'){
-      pending=null;verify.reset();pwForm.reset();recovery.querySelector('form').reset();
+      forget();pending=null;verify.reset();pwForm.reset();recovery.querySelector('form').reset();
       el('#password-settings').open=false;pwResult.textContent='';lockedUntil=0;
     }
     if(!signed){recovering=false;if(event==='SIGNED_OUT'){signup=false;access.reset()}}
@@ -128,6 +153,7 @@
       if(!signed&&returned&&first) message(t('Sign-in link expired or cancelled. Try again in the same browser.','Giriş iptal edildi veya bağlantı geçersiz. Aynı tarayıcıda yeniden dene.'),true);
       else message();
     }
+    if(!signed&&first&&!returned&&!embedded)restore();
     if(signed && !recovering && next && (event==='INITIAL_SESSION'||event==='SIGNED_IN')){
       const target=next;next=null;
       setTimeout(()=>{if(signed&&!recovering)location.replace(currentPath('/'+target+t('','-tr')+'.html'))},200);
@@ -145,7 +171,7 @@
   function clock(){
     const waiting=Math.max(0,Math.ceil((requestUntil-Date.now())/1000));
     request.disabled=busy||waiting>0;
-    request.textContent=t('Continue with email code','E-posta koduyla devam et')+(waiting?' ('+waiting+' s)':'');
+    request.textContent=t('Send email code','E-posta kodu gönder')+(waiting?' ('+waiting+' s)':'');
     if(!pending)return;
     const seconds=Math.max(0,Math.ceil((lockedUntil-Date.now())/1000));
     resend.disabled=busy||seconds>0;
@@ -153,13 +179,15 @@
   }
   setInterval(clock,1000);
   function ask(email,type,submitted=true){
-    pending={email,type};
+    pending={email,type,started:Date.now()};
     el('#destination').textContent=email;
-    lockedUntil=submitted?Date.now()+60000:0;
+    lockedUntil=submitted?Date.now()+60000:requestUntil;
+    requestUntil=lockedUntil;remember();
     verify.reset();pass.value='';
-    message(submitted?t('Request accepted. Check your email for the code.','İstek kabul edildi. Kod için e-postanı kontrol et.'):t('Confirm your email with the latest code or request another.','Son doğrulama kodunu gir veya yeni bir kod iste.'));
+    message(submitted?t('Request accepted. Check your email for the code.','İstek kabul edildi. Kod için e-postanı kontrol et.'):t('Enter the latest code or request a new one.','Son doğrulama kodunu gir veya yeni bir kod iste.'));
   }
   async function issue(email,type){
+    if(!pending && requestUntil>Date.now()){ask(email,type,false);return}
     const {error}=type==='recovery'?await auth.resetPasswordForEmail(email,{redirectTo:callback})
       :type==='signup'?await auth.resend({type:'signup',email,options:{emailRedirectTo:callback}})
       :await auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:callback}});
@@ -167,7 +195,10 @@
       if(error.status===429){
         const after=Number(error.message?.match(/(?:after|in)\s+(\d+)\s*second/i)?.[1])||60;
         requestUntil=Date.now()+Math.min(120,Math.max(1,after))*1000;
-        if(pending)lockedUntil=requestUntil;
+        if(!pending)ask(email,type,false);
+        lockedUntil=requestUntil;remember();
+        message(t('Please wait before requesting another code. If you have a recent code, enter it now.','Yeni istek için süre dolana kadar bekle. Elinde son gelen kod varsa şimdi girebilirsin.'),true);
+        return;
       }
       throw error;
     }
@@ -182,7 +213,18 @@
   request.onclick=()=>{if(Date.now()>=requestUntil)start('email')};
   reset.onclick=()=>start('recovery');
   resend.onclick=()=>{if(pending&&Date.now()>=lockedUntil)run(()=>issue(pending.email,pending.type))};
-  el('#change').onclick=()=>{if(busy)return;el('#email').value=pending.email;pending=null;verify.reset();render();message();el('#email').focus()};
+  el('#change').onclick=()=>{if(busy)return;el('#email').value=pending.email;forget();pending=null;verify.reset();render();message();el('#email').focus()};
+  el('#email').addEventListener('input',()=>{requestUntil=0;clock()});
+  el('#have-code').onclick=()=>{
+    const email=el('#email');
+    if(!email.reportValidity()||busy)return;
+    ask(email.value.trim(),'email',false);render();otp.focus();
+  };
+  el('#have-recovery').onclick=()=>{
+    const email=el('#email');
+    if(!email.reportValidity()||busy)return;
+    ask(email.value.trim(),'recovery',false);render();otp.focus();
+  };
   verify.onsubmit=e=>{
     e.preventDefault();
     if(busy||signed||!pending)return;
@@ -208,12 +250,12 @@
       const {data,error}=signup
         ?await auth.signUp({email,password,options:{emailRedirectTo:callback}})
         :await auth.signInWithPassword({email,password});
-      if(error?.code==='email_not_confirmed'){ask(email,'signup',false);return}
+      if(error?.code==='email_not_confirmed'){await issue(email,'signup');return}
       if(error)throw error;
       if(data?.session){access.reset();message(t('Signed in.','Oturum açıldı.'));return}
       signup=false;pass.value='';
       if(data?.user?.identities?.length===0){
-        message(t('If you already have an account, sign in or reset your password.','Zaten hesabın varsa oturum aç veya şifreni sıfırla. Google ile kaydolduysan web profilinden şifre belirle.'),true);
+        message(t('Try signing in with your password or request a sign-in code below.','Şifrenle giriş yapmayı dene veya aşağıdan oturum açma kodu iste.'),true);
         return;
       }
       ask(email,'signup');

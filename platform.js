@@ -75,7 +75,75 @@
     migrate();
     window.addEventListener('hashchange', migrate);
   }
-  for (const button of document.querySelectorAll('[data-share]')) {
+  for(const gallery of document.querySelectorAll('[data-gallery]')){
+    const strip=gallery.querySelector('.stills'),preview=gallery.querySelector('.stage img,.poster');
+    const frames=Array.from(strip.querySelectorAll('button'));
+    const show=button=>{
+      preview.src=button.querySelector('img').getAttribute('src');
+      preview.alt='Deeper Than Us · '+button.getAttribute('aria-label');
+      for(const frame of frames)frame.setAttribute('aria-pressed',String(frame===button));
+    };
+    strip.hidden=false;
+    frames.forEach((button,i)=>{
+      button.onclick=()=>show(button);
+      button.onkeydown=e=>{
+        if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+        e.preventDefault();
+        const target=frames[(i+frames.length+(e.key==='ArrowLeft'?-1:1))%frames.length];
+        target.focus();show(target);
+      };
+    });
+  }
+  if(page==='kiyikent-map'){
+    const $=s=>document.querySelector(s);
+    const items=new Map([...document.querySelectorAll('[data-spot]')].map(b=>[b.dataset.spot,b]));
+    const pins=[...document.querySelectorAll('[data-pin]')];
+    const share=$('[data-route-share]'),clear=$('[data-clear]'),list=$('.itinerary ol'),lang=$('.tools a[hreflang]');
+    let stops=[];
+    function render(rewrite=true){
+      const hash=stops.length?'#route='+stops.join('.'):'';
+      if(rewrite)history.replaceState(history.state,'',location.pathname+location.search+hash);
+      if(lang)lang.hash=hash;
+      share.dataset.link=location.pathname+hash;
+      share.disabled=clear.disabled=stops.length===0;
+      $('.itinerary .toast').textContent='';
+      $('[data-no-stops]').hidden=!!stops.length;
+      $('[data-total]').textContent=stops.length+' / '+items.size;
+      list.replaceChildren();
+      for(const [id,b] of items)b.setAttribute('aria-pressed',String(stops.includes(id)));
+      for(const pin of pins){
+        const index=stops.indexOf(pin.dataset.pin);
+        pin.setAttribute('aria-pressed',String(index>=0));
+        pin.querySelector('text').textContent=index>=0?index+1:'+';
+      }
+      for(const id of stops){
+        const li=document.createElement('li'),remove=document.createElement('button');
+        li.textContent=items.get(id).querySelector('b').textContent;
+        remove.textContent='×';remove.setAttribute('aria-label',text('Remove ','Kaldır · ')+li.textContent);
+        remove.onclick=()=>{toggle(id);items.get(id).focus({preventScroll:true})};
+        li.append(remove);list.append(li);
+      }
+    }
+    function toggle(id){stops=stops.includes(id)?stops.filter(s=>s!==id):[...stops,id];render()}
+    function load(){
+      if(location.hash==='#profile')return;
+      const value=new URLSearchParams(location.hash.slice(1)).get('route')||'';
+      stops=[...new Set(value.slice(0,120).split('.').filter(id=>items.has(id)))];
+      render(false);
+    }
+    for(const [id,b] of items)b.onclick=()=>toggle(id);
+    for(const pin of pins){
+      pin.addEventListener('click',()=>toggle(pin.dataset.pin));
+      pin.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(pin.dataset.pin)}
+      });
+    }
+    clear.onclick=()=>{stops=[];render()};
+    $('[data-example]').onclick=()=>{stops=['yakamoz','market','metro'];render()};
+    window.addEventListener('hashchange',load);
+    load();
+  }
+  for (const button of document.querySelectorAll('[data-share],[data-route-share]')) {
     button.addEventListener('click', async () => {
       const msg = button.parentElement.querySelector('.toast');
       const link = new URL(button.dataset.link || document.querySelector('link[rel=canonical]').href,location.origin);

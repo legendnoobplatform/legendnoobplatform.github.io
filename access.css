@@ -45,3 +45,13 @@
 .signin.profile-embedded main{padding:23px clamp(18px,5vw,32px) 25px;width:100%;margin:0;box-shadow:none;border:0;background:transparent}
 .profile-embedded h1{padding-right:46px;font-size:26px}
 .profile-embedded #profile-picture{width:56px;height:56px}
+#code-help{display:grid;gap:10px;padding-top:17px;margin-top:9px;border-top:1px solid #364d5a}
+#code-help small{display:block;text-align:center}
+#have-code{color:#a3decf;font-size:14px;padding:5px}
+#have-code:hover{text-decoration:underline}
+#verify .google{margin-top:12px}
+.signin #verify small,.signin #code-help small{color:#b7cbd7;font-size:13px}
+.signin #destination{font-size:16px;font-weight:700}
+.signin #otp{text-align:center}
+.signin #verify .primary{margin-top:1px}
+.signin [hidden]{display:none!important}

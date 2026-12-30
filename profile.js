@@ -9,10 +9,10 @@
     navigator.serviceWorker.register('/store-worker.js',{updateViaCache:'none'}).catch(()=>{});
   }
   const tr=document.documentElement.lang==='tr';
-  const pages=new Set(['home','games','friends','downloads','wishlist','studio','library','updates','deeper-than-us','deeper-than-us-guide','palm-coast']);
+  const pages=new Set(['home','games','friends','downloads','wishlist','studio','library','updates','deeper-than-us','deeper-than-us-guide','palm-coast','kiyikent-map']);
   const page=document.body.dataset.page;
   const legacy=()=>!!page&&(!pages.has(page)||!revision||
-    [...document.querySelectorAll('#hits a')].some(a=>!/^\/(?:palm-coast|deeper-than-us)(?:-tr)?\.html$/.test(a.pathname)));
+    [...document.querySelectorAll('#hits a')].some(a=>!/^\/(?:palm-coast|deeper-than-us|deeper-than-us-guide|kiyikent-map)(?:-tr)?\.html$/.test(a.pathname)));
   function reloadStore(version){
     const url=new URL(location.href);
     if(!pages.has(page)){
@@ -24,12 +24,12 @@
     location.replace(url.href);
   }
   if(isSite&&legacy()){
-    reloadStore('28');
+    reloadStore('29');
     return;
   }
   if(isSite&&page){
     window.addEventListener('pageshow',async event=>{
-      if(legacy()){reloadStore('28');return}
+      if(legacy()){reloadStore('29');return}
       if(!event.persisted&&performance.getEntriesByType?.('navigation')[0]?.type!=='back_forward')return;
       // A restored history entry may predate the current deployment.
       try{

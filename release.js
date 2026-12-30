@@ -27,7 +27,7 @@
   const gameTitle='Deeper Than Us';
   const playerStats=p=>{
     const seconds=Number(p?.seconds||0),hours=Math.floor(seconds/3600),mins=Math.floor(seconds/60)%60;
-    return (p?.downloaded?t('Downloaded','İndirildi'):t('Not downloaded','İndirilmedi'))+' · '+hours+' h '+mins+' min';
+    return (p?.downloaded?t('Downloaded','İndirildi'):t('Not downloaded','İndirilmedi'))+' · '+hours+t(' h ',' sa ')+mins+t(' min',' dk');
   };
   async function myActivity(){
     if(!account||!signed)return;

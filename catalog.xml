@@ -45,6 +45,14 @@
     <image:image><image:loc>https://legendnoobplatform.github.io/dtu-coop-menu.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://legendnoobplatform.github.io/kiyikent-map.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/kiyikent-map-tr.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/kiyikent-map.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/kiyikent-map.html"/>
+    <image:image><image:loc>https://legendnoobplatform.github.io/dtu-exploration-map.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://legendnoobplatform.github.io/palm-coast.html</loc>
     <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/palm-coast-tr.html"/>
@@ -104,6 +112,14 @@
     <image:image><image:loc>https://legendnoobplatform.github.io/dtu-kiyikent.jpg</image:loc></image:image>
     <image:image><image:loc>https://legendnoobplatform.github.io/dtu-exploration-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://legendnoobplatform.github.io/dtu-coop-menu.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://legendnoobplatform.github.io/kiyikent-map-tr.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://legendnoobplatform.github.io/kiyikent-map-tr.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://legendnoobplatform.github.io/kiyikent-map.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://legendnoobplatform.github.io/kiyikent-map.html"/>
+    <image:image><image:loc>https://legendnoobplatform.github.io/dtu-exploration-map.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://legendnoobplatform.github.io/palm-coast-tr.html</loc>
